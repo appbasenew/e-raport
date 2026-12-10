@@ -570,7 +570,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Data Peserta Didik</h2>
-            <p class="text-sm text-slate-500 mt-0.5">Klik langsung pada sel tabel untuk mengubah biodata siswa secara otomatis.</p>
+            <p class="text-sm text-slate-500 mt-0.5">Data dasar diambil dari DATA KELAS 5A.xlsx. Kolom yang tidak tersedia pada file sumber dikosongkan dan dapat dilengkapi langsung pada tabel.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2.5">
             <div class="relative">
@@ -955,6 +955,7 @@
      * ============================================================================
      */
     const STORAGE_KEY = 'sdn76_manado_eraport_v2';
+    const STUDENT_ROSTER_VERSION = 'DATA_KELAS_5A_2026-12-10_v1';
     const QUESTION_TYPES = ['PG', 'B/S', 'Menjodohkan', 'Isian', 'Uraian'];
 
     const SUBJECT_META = [
@@ -1130,32 +1131,309 @@
         }
       };
 
-      // 4. Data 23 Siswa Kelas 5A
+      // Data siswa bersumber dari workbook DATA KELAS 5A.xlsx (23 siswa).
+      // Kolom yang tidak tersedia pada sumber dibiarkan kosong agar dapat dilengkapi kemudian.
       const rawStudents = [
-        { nama: 'Abigail Indarto', nis: '2201', nisn: '0145123401', jk: 'P', tmp: 'Manado', tgl: '12 Mei 2014', agama: 'Kristen Protestan', ayah: 'Hendra Indarto', ibu: 'Meiske Sondakh', kerja: 'Wiraswasta', alamat: 'Kelurahan Taas Lingk. 1' },
-        { nama: 'Adiva P Husain', nis: '2202', nisn: '0145123402', jk: 'P', tmp: 'Manado', tgl: '23 Agustus 2014', agama: 'Islam', ayah: 'Rizal Husain', ibu: 'Siti Aminah', kerja: 'Karyawan Swasta', alamat: 'Kelurahan Taas Lingk. 2' },
-        { nama: 'Apriyanto Dahlan', nis: '2203', nisn: '0145123403', jk: 'L', tmp: 'Manado', tgl: '14 April 2014', agama: 'Islam', ayah: 'Ridwan Dahlan', ibu: 'Nurhayati', kerja: 'Wiraswasta', alamat: 'Kelurahan Taas Lingk. 1' },
-        { nama: 'Audia Turangan', nis: '2204', nisn: '0145123404', jk: 'P', tmp: 'Manado', tgl: '05 September 2014', agama: 'Kristen Protestan', ayah: 'Ferry Turangan', ibu: 'Grace Roring', kerja: 'PNS', alamat: 'Kelurahan Taas Lingk. 3' },
-        { nama: 'Azalia Oding', nis: '2205', nisn: '0145123405', jk: 'P', tmp: 'Manado', tgl: '19 Juli 2014', agama: 'Kristen Protestan', ayah: 'Yance Oding', ibu: 'Novita Tendean', kerja: 'Karyawan Swasta', alamat: 'Kelurahan Taas Lingk. 2' },
-        { nama: 'Azkia', nis: '2206', nisn: '0145123406', jk: 'P', tmp: 'Manado', tgl: '30 Januari 2014', agama: 'Islam', ayah: 'Rahmat', ibu: 'Fatmawati', kerja: 'Wiraswasta', alamat: 'Kelurahan Taas Lingk. 1' },
-        { nama: 'Bliff Ticoalu', nis: '2207', nisn: '0145123407', jk: 'L', tmp: 'Manado', tgl: '11 November 2014', agama: 'Kristen Protestan', ayah: 'Stenly Ticoalu', ibu: 'Deisy Lengkong', kerja: 'Wiraswasta', alamat: 'Kelurahan Taas Lingk. 2' },
-        { nama: 'Christian A Lontoh', nis: '2208', nisn: '0145123408', jk: 'L', tmp: 'Manado', tgl: '25 Desember 2014', agama: 'Kristen Protestan', ayah: 'Andre Lontoh', ibu: 'Yuliana Pangemanan', kerja: 'Karyawan Swasta', alamat: 'Kelurahan Tikala Baru' },
-        { nama: 'Clein M Turangan', nis: '2209', nisn: '0145123409', jk: 'L', tmp: 'Manado', tgl: '08 Maret 2014', agama: 'Kristen Protestan', ayah: 'Jefry Turangan', ibu: 'Merylin Supit', kerja: 'Wiraswasta', alamat: 'Kelurahan Taas Lingk. 1' },
-        { nama: 'Denar Samuel Hasan', nis: '2210', nisn: '0145123410', jk: 'L', tmp: 'Manado', tgl: '17 Juni 2014', agama: 'Kristen Protestan', ayah: 'Samuel Hasan', ibu: 'Christine Rumagit', kerja: 'Karyawan Swasta', alamat: 'Kelurahan Taas Lingk. 3' },
-        { nama: 'Fiolizzy E Rombebunga', nis: '2211', nisn: '0145123411', jk: 'P', tmp: 'Manado', tgl: '02 Februari 2014', agama: 'Kristen Protestan', ayah: 'Erwin Rombebunga', ibu: 'Linda Manoppo', kerja: 'Wiraswasta', alamat: 'Kelurahan Taas Lingk. 2' },
-        { nama: 'Husni K Achmad', nis: '2212', nisn: '0145123412', jk: 'L', tmp: 'Manado', tgl: '21 Oktober 2014', agama: 'Islam', ayah: 'Kasim Achmad', ibu: 'Hasna Mahmud', kerja: 'Pedagang', alamat: 'Kelurahan Taas Lingk. 1' },
-        { nama: 'Jeremia Kapele', nis: '2213', nisn: '0145123413', jk: 'L', tmp: 'Manado', tgl: '09 Agustus 2014', agama: 'Kristen Protestan', ayah: 'Ronny Kapele', ibu: 'Siska Wenas', kerja: 'Buruh Harian', alamat: 'Kelurahan Taas Lingk. 2' },
-        { nama: 'Joshua Purukan', nis: '2214', nisn: '0145123414', jk: 'L', tmp: 'Manado', tgl: '15 Mei 2014', agama: 'Kristen Protestan', ayah: 'Denny Purukan', ibu: 'Vivi Sumampouw', kerja: 'Karyawan Swasta', alamat: 'Kelurahan Tikala Ares' },
-        { nama: 'Judika L Mewo', nis: '2215', nisn: '0145123415', jk: 'L', tmp: 'Manado', tgl: '28 Juli 2014', agama: 'Kristen Protestan', ayah: 'Lukas Mewo', ibu: 'Altje Runtuwene', kerja: 'Wiraswasta', alamat: 'Kelurahan Taas Lingk. 1' },
-        { nama: 'Marzelo B I Raminggela', nis: '2216', nisn: '0145123416', jk: 'L', tmp: 'Manado', tgl: '03 Maret 2014', agama: 'Kristen Protestan', ayah: 'Bernadus Raminggela', ibu: 'Maria Kaawoan', kerja: 'Wiraswasta', alamat: 'Kelurahan Taas Lingk. 2' },
-        { nama: 'Mattew Lensun', nis: '2217', nisn: '0145123417', jk: 'L', tmp: 'Manado', tgl: '16 September 2014', agama: 'Kristen Protestan', ayah: 'Royke Lensun', ibu: 'Fenny Kalangi', kerja: 'Karyawan Swasta', alamat: 'Kelurahan Taas Lingk. 3' },
-        { nama: 'Michely Godwin Umboh(Misel)', nis: '2218', nisn: '0145123418', jk: 'P', tmp: 'Manado', tgl: '10 April 2014', agama: 'Kristen Protestan', ayah: 'Godwin Umboh', ibu: 'Rina Mandagi', kerja: 'Wiraswasta', alamat: 'Kelurahan Taas Lingk. 1' },
-        { nama: 'Najwa F Saputra', nis: '2219', nisn: '0145123419', jk: 'P', tmp: 'Manado', tgl: '27 November 2014', agama: 'Islam', ayah: 'Fajar Saputra', ibu: 'Dewi Sartika', kerja: 'Karyawan Swasta', alamat: 'Kelurahan Taas Lingk. 2' },
-        { nama: 'Natania Lanes', nis: '2220', nisn: '0145123420', jk: 'P', tmp: 'Manado', tgl: '13 Juni 2014', agama: 'Kristen Protestan', ayah: 'Steven Lanes', ibu: 'Anita Kawulur', kerja: 'PNS', alamat: 'Kelurahan Taas Lingk. 1' },
-        { nama: 'Noval', nis: '2221', nisn: '0145123421', jk: 'L', tmp: 'Manado', tgl: '04 Januari 2014', agama: 'Islam', ayah: 'Hamzah', ibu: 'Nurlaila', kerja: 'Pedagang', alamat: 'Kelurahan Taas Lingk. 2' },
-        { nama: 'Qeynara H N Pahabu', nis: '2222', nisn: '0145123422', jk: 'P', tmp: 'Manado', tgl: '18 Oktober 2014', agama: 'Kristen Protestan', ayah: 'Hendra Pahabu', ibu: 'Novianti', kerja: 'Wiraswasta', alamat: 'Kelurahan Taas Lingk. 1' },
-        { nama: 'Skyler Gabriel Takarangkiang', nis: '2223', nisn: '0145123423', jk: 'L', tmp: 'Manado', tgl: '22 Desember 2014', agama: 'Kristen Protestan', ayah: 'Gabriel Takarangkiang', ibu: 'Jeane Momongan', kerja: 'Karyawan Swasta', alamat: 'Kelurahan Tikala Baru' }
-      ];
+        {
+                "nama": "ABIGAIL YEMIMA GABRIELA INDARTO",
+                "nis": "",
+                "nisn": "3164145507",
+                "jk": "P",
+                "tmp": "",
+                "tgl": "16 Juni 2016",
+                "agama": "",
+                "ayah": "",
+                "ibu": "ROOSELANI MAGDALENA MONGKOL",
+                "kerja": "",
+                "alamat": ""
+        },
+        {
+                "nama": "ADEEVA PUTRI SYAKIRAH HUSAIN",
+                "nis": "",
+                "nisn": "3150488350",
+                "jk": "P",
+                "tmp": "",
+                "tgl": "29 Desember 2015",
+                "agama": "",
+                "ayah": "",
+                "ibu": "HUSNIA MARGARETA LOHO",
+                "kerja": "",
+                "alamat": ""
+        },
+        {
+                "nama": "APRIYANTO DAHLAN",
+                "nis": "",
+                "nisn": "3169003134",
+                "jk": "L",
+                "tmp": "",
+                "tgl": "01 April 2016",
+                "agama": "",
+                "ayah": "",
+                "ibu": "RATNA R GUE",
+                "kerja": "",
+                "alamat": ""
+        },
+        {
+                "nama": "AUDIA CLARETTA TURANGAN",
+                "nis": "",
+                "nisn": "3165659559",
+                "jk": "P",
+                "tmp": "",
+                "tgl": "06 Juli 2016",
+                "agama": "",
+                "ayah": "",
+                "ibu": "RAHEL RENGKUNG",
+                "kerja": "",
+                "alamat": ""
+        },
+        {
+                "nama": "AZALIA CALLYSTA MANUELA ODI",
+                "nis": "",
+                "nisn": "3167726978",
+                "jk": "P",
+                "tmp": "",
+                "tgl": "26 Maret 2016",
+                "agama": "",
+                "ayah": "",
+                "ibu": "ERNAWATI DIAUNTUNG",
+                "kerja": "",
+                "alamat": ""
+        },
+        {
+                "nama": "AZQIA QANZA AKUBA",
+                "nis": "",
+                "nisn": "3156423059",
+                "jk": "P",
+                "tmp": "",
+                "tgl": "10 April 2015",
+                "agama": "",
+                "ayah": "",
+                "ibu": "NANCHI DAI",
+                "kerja": "",
+                "alamat": ""
+        },
+        {
+                "nama": "BELIVE TICOALU",
+                "nis": "",
+                "nisn": "3136540238",
+                "jk": "L",
+                "tmp": "",
+                "tgl": "30 Maret 2013",
+                "agama": "",
+                "ayah": "",
+                "ibu": "YUNITA KATEMPUGE",
+                "kerja": "",
+                "alamat": ""
+        },
+        {
+                "nama": "CHRISTIAN ALVINO LONTOH",
+                "nis": "",
+                "nisn": "3167975205",
+                "jk": "L",
+                "tmp": "",
+                "tgl": "24 September 2016",
+                "agama": "",
+                "ayah": "",
+                "ibu": "JEANE NATALIA RUMOUW",
+                "kerja": "",
+                "alamat": ""
+        },
+        {
+                "nama": "CLEINE MITCHELLO TURANGAN",
+                "nis": "",
+                "nisn": "3151463643",
+                "jk": "L",
+                "tmp": "",
+                "tgl": "25 Mei 2015",
+                "agama": "",
+                "ayah": "",
+                "ibu": "PREILA ROSALIA LOUPATTY",
+                "kerja": "",
+                "alamat": ""
+        },
+        {
+                "nama": "DENAR SAMUEL HASAN",
+                "nis": "",
+                "nisn": "3166697334",
+                "jk": "L",
+                "tmp": "",
+                "tgl": "21 Desember 2016",
+                "agama": "",
+                "ayah": "",
+                "ibu": "SOFIA",
+                "kerja": "",
+                "alamat": ""
+        },
+        {
+                "nama": "FIOLIZZY ELVIRA ROMBEBUNGA",
+                "nis": "",
+                "nisn": "3166035308",
+                "jk": "P",
+                "tmp": "",
+                "tgl": "13 April 2016",
+                "agama": "",
+                "ayah": "",
+                "ibu": "NURAINI BAHTIAR",
+                "kerja": "",
+                "alamat": ""
+        },
+        {
+                "nama": "HUSNI KAMIL ACHMAD",
+                "nis": "",
+                "nisn": "3166492066",
+                "jk": "L",
+                "tmp": "",
+                "tgl": "28 April 2016",
+                "agama": "",
+                "ayah": "",
+                "ibu": "AISA TAHA",
+                "kerja": "",
+                "alamat": ""
+        },
+        {
+                "nama": "JEREMIA JAFIER KAPELE",
+                "nis": "",
+                "nisn": "3157898661",
+                "jk": "L",
+                "tmp": "",
+                "tgl": "10 Juli 2015",
+                "agama": "",
+                "ayah": "",
+                "ibu": "JERLINA NANI",
+                "kerja": "",
+                "alamat": ""
+        },
+        {
+                "nama": "JOSUA REYNALDI RAFAEL PURUKAN",
+                "nis": "",
+                "nisn": "3154520123",
+                "jk": "L",
+                "tmp": "",
+                "tgl": "19 Juni 2015",
+                "agama": "",
+                "ayah": "",
+                "ibu": "MEITY MANGAMIS",
+                "kerja": "",
+                "alamat": ""
+        },
+        {
+                "nama": "JUDIKA LEMUEL MEWO",
+                "nis": "",
+                "nisn": "3160874371",
+                "jk": "L",
+                "tmp": "",
+                "tgl": "12 Juni 2016",
+                "agama": "",
+                "ayah": "",
+                "ibu": "SINDI SUTRIA SAMPUL",
+                "kerja": "",
+                "alamat": ""
+        },
+        {
+                "nama": "MARZELO BRYAN ISRAEL RAMINGGELA",
+                "nis": "",
+                "nisn": "0154119899",
+                "jk": "L",
+                "tmp": "",
+                "tgl": "27 Maret 2015",
+                "agama": "",
+                "ayah": "",
+                "ibu": "CARLA LIVIYANTI MARSEILA BOHAM",
+                "kerja": "",
+                "alamat": ""
+        },
+        {
+                "nama": "MATTHEW MARIO LENSUN",
+                "nis": "",
+                "nisn": "3161903396",
+                "jk": "L",
+                "tmp": "",
+                "tgl": "08 Maret 2016",
+                "agama": "",
+                "ayah": "",
+                "ibu": "FEBRIANTI CHRISTINE MANTULANGI",
+                "kerja": "",
+                "alamat": ""
+        },
+        {
+                "nama": "MICHELLY GODWIN UMBOH",
+                "nis": "",
+                "nisn": "3169018946",
+                "jk": "P",
+                "tmp": "",
+                "tgl": "16 Mei 2016",
+                "agama": "",
+                "ayah": "",
+                "ibu": "MEYDI RUMAMBI",
+                "kerja": "",
+                "alamat": ""
+        },
+        {
+                "nama": "NAJWA FAUDZIA SAPUTRA",
+                "nis": "",
+                "nisn": "3161487770",
+                "jk": "P",
+                "tmp": "",
+                "tgl": "03 Maret 2016",
+                "agama": "",
+                "ayah": "",
+                "ibu": "SURIYATI MAKU",
+                "kerja": "",
+                "alamat": ""
+        },
+        {
+                "nama": "NATANHYA FELICIA LANES",
+                "nis": "",
+                "nisn": "3157209837",
+                "jk": "P",
+                "tmp": "",
+                "tgl": "13 Desember 2015",
+                "agama": "",
+                "ayah": "",
+                "ibu": "Mayanita Moniung",
+                "kerja": "",
+                "alamat": ""
+        },
+        {
+                "nama": "NOVAL IMMANUEL GONI GADA",
+                "nis": "",
+                "nisn": "3158355674",
+                "jk": "L",
+                "tmp": "",
+                "tgl": "23 November 2015",
+                "agama": "",
+                "ayah": "",
+                "ibu": "FRANCIN GABRIELA PANGALILA",
+                "kerja": "",
+                "alamat": ""
+        },
+        {
+                "nama": "QEYNARA HAYRUN NISSA PAHABU",
+                "nis": "",
+                "nisn": "3154137048",
+                "jk": "P",
+                "tmp": "",
+                "tgl": "29 November 2015",
+                "agama": "",
+                "ayah": "",
+                "ibu": "SESKA MUSTIKA IBRAHIM",
+                "kerja": "",
+                "alamat": ""
+        },
+        {
+                "nama": "SKYLER GABRIEL ADRIANO TAKARANGKIANG",
+                "nis": "",
+                "nisn": "3167994318",
+                "jk": "L",
+                "tmp": "",
+                "tgl": "18 Mei 2016",
+                "agama": "",
+                "ayah": "",
+                "ibu": "CANTIA VIALLY TIWOW",
+                "kerja": "",
+                "alamat": ""
+        }
+];
 
       const students = rawStudents.map((s, idx) => ({
         id: 'S' + String(idx + 1).padStart(2, '0'),
@@ -1570,6 +1848,7 @@
         settings,
         tpConfig,
         students,
+        studentRosterVersion: STUDENT_ROSTER_VERSION,
         scores,
         analysisSAS,
         extras,
@@ -1612,6 +1891,27 @@
               analysisSAS: { ...seed.analysisSAS, ...(parsed.analysisSAS || {}) },
               ekskulItems: Array.isArray(parsed.ekskulItems) && parsed.ekskulItems.length ? parsed.ekskulItems : seed.ekskulItems
             };
+            // Migrasi satu kali ke daftar resmi DATA KELAS 5A.xlsx.
+            // ID S01-S23 tetap sesuai urutan lama agar nilai, praktik, dan analisis per siswa tidak tertukar.
+            if (parsed.studentRosterVersion !== STUDENT_ROSTER_VERSION) {
+              this.data.students = seed.students.map(st => ({ ...st }));
+              this.data.studentRosterVersion = STUDENT_ROSTER_VERSION;
+              this.data.scores = this.data.scores || {};
+              this.data.students.forEach(st => {
+                if (!this.data.scores[st.id]) {
+                  this.data.scores[st.id] = JSON.parse(JSON.stringify(seed.scores[st.id] || {}));
+                }
+              });
+              Object.values(this.data.analysisSAS || {}).forEach(mod => {
+                mod.studentScores = mod.studentScores || {};
+                this.data.students.forEach(st => {
+                  if (!Array.isArray(mod.studentScores[st.id])) {
+                    mod.studentScores[st.id] = Array((mod.items || []).length).fill(0);
+                  }
+                });
+              });
+              this.save(false);
+            }
             AppState.data.extras = AppState.data.extras || seed.extras;
             AppState.data.students.forEach(st => {
               const ext = AppState.data.extras[st.id] || (AppState.data.extras[st.id] = {});
@@ -2427,7 +2727,8 @@
                 </td>
                 <td class="py-1.5 px-2">
                   <select onchange="AppUI.updateStudentField('${st.id}', 'jk', this.value)"
-                    class="w-full px-1.5 py-1 text-center rounded-lg border border-transparent hover:border-slate-200 focus:border-blue-500 focus:outline-none font-semibold ${st.jk === 'L' ? 'text-sky-700' : 'text-pink-700'}">
+                    class="w-full px-1.5 py-1 text-center rounded-lg border border-transparent hover:border-slate-200 focus:border-blue-500 focus:outline-none font-semibold ${st.jk === 'L' ? 'text-sky-700' : st.jk === 'P' ? 'text-pink-700' : 'text-slate-400'}">
+                    <option value="" ${!st.jk ? 'selected' : ''}>-</option>
                     <option value="L" ${st.jk === 'L' ? 'selected' : ''}>L</option>
                     <option value="P" ${st.jk === 'P' ? 'selected' : ''}>P</option>
                   </select>
@@ -2485,18 +2786,18 @@
         const newId = 'S' + Date.now().toString().slice(-5);
         AppState.data.students.push({
           id: newId,
-          nis: String(2200 + nextNum),
-          nisn: '01451234' + String(nextNum).padStart(2, '0'),
+          nis: '',
+          nisn: '',
           nama: `Siswa Baru ${nextNum}`,
           kelas: '5A',
-          jk: 'L',
-          tempatLahir: 'Manado',
-          tanggalLahir: '01 Januari 2014',
-          agama: 'Kristen Protestan',
-          namaAyah: '-',
-          namaIbu: '-',
-          pekerjaanOrtu: 'Wiraswasta',
-          alamat: 'Kelurahan Taas Lingk. 1'
+          jk: '',
+          tempatLahir: '',
+          tanggalLahir: '',
+          agama: '',
+          namaAyah: '',
+          namaIbu: '',
+          pekerjaanOrtu: '',
+          alamat: ''
         });
 
         AppState.data.scores[newId] = {};
@@ -3955,6 +4256,24 @@
               analysisSAS: { ...seed.analysisSAS, ...(parsed.analysisSAS || {}) },
               ekskulItems: Array.isArray(parsed.ekskulItems) && parsed.ekskulItems.length ? parsed.ekskulItems : seed.ekskulItems
             };
+            // Backup lama tanpa versi roster juga diselaraskan ke DATA KELAS 5A.xlsx.
+            // Nilai dan hasil analisis tetap dipertahankan melalui ID siswa S01-S23.
+            if (parsed.studentRosterVersion !== STUDENT_ROSTER_VERSION) {
+              AppState.data.students = seed.students.map(st => ({ ...st }));
+              AppState.data.studentRosterVersion = STUDENT_ROSTER_VERSION;
+              AppState.data.scores = AppState.data.scores || {};
+              AppState.data.students.forEach(st => {
+                if (!AppState.data.scores[st.id]) {
+                  AppState.data.scores[st.id] = JSON.parse(JSON.stringify(seed.scores[st.id] || {}));
+                }
+              });
+              Object.values(AppState.data.analysisSAS || {}).forEach(mod => {
+                mod.studentScores = mod.studentScores || {};
+                AppState.data.students.forEach(st => {
+                  if (!Array.isArray(mod.studentScores[st.id])) mod.studentScores[st.id] = Array((mod.items || []).length).fill(0);
+                });
+              });
+            }
             AppState.data.extras = AppState.data.extras || seed.extras;
             AppState.data.students.forEach(st => {
               const ext = AppState.data.extras[st.id] || (AppState.data.extras[st.id] = {});
