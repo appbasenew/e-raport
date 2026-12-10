@@ -2339,9 +2339,7 @@
         for (let i = 0; i < activeCount; i++) {
           const score = Number(tpValues[i]) || 0;
           const text = (cfg.tps[i] || `tujuan pembelajaran ${i + 1}`).trim();
-          if (text) {
-            activeItems.push({ index: i, score, text });
-          }
+          if (text) activeItems.push({ index: i, score, text });
         }
 
         if (activeItems.length === 0) {
@@ -2352,33 +2350,37 @@
         const highest = sorted[0];
         const lowest = sorted[sorted.length - 1];
 
-        const predikatNilaiAkhir = nilaiAkhir == null ? this.getPredikat(activeItems.reduce((sum, item) => sum + item.score, 0) / activeItems.length, kktp) : this.getPredikat(Number(nilaiAkhir) || 0, kktp);
-        const getPhrase = () => {
-          const p = predikatNilaiAkhir;
-          if (p === 'A') return stg.phraseA;
-          if (p === 'B') return stg.phraseB;
-          if (p === 'C') return stg.phraseC;
-          return stg.phraseD;
+        // Predikat dinilai untuk setiap capaian, bukan disamakan dengan predikat nilai akhir mapel.
+        const getPhrase = (score) => {
+          const predikat = this.getPredikat(score, kktp);
+          if (predikat === 'A') return { predikat, phrase: stg.phraseA };
+          if (predikat === 'B') return { predikat, phrase: stg.phraseB };
+          if (predikat === 'C') return { predikat, phrase: stg.phraseC };
+          return { predikat: 'D', phrase: stg.phraseD };
         };
 
-        const highPhrase = getPhrase();
-        const sentence1 = `${nickname} ${highPhrase} ${highest.text}.`;
-
+        const high = getPhrase(highest.score);
         if (activeItems.length === 1 || highest.index === lowest.index) {
-          return sentence1;
+          return `${nickname} ${high.phrase} ${highest.text}.`;
         }
 
-        const lowPhrase = getPhrase();
-        let sentence2 = '';
-        if (lowest.score < kktp) {
-          sentence2 = `Namun demikian, ${nickname} ${lowPhrase} ${lowest.text}.`;
-        } else if (highest.score === lowest.score) {
-          sentence2 = `Selain itu, ${nickname} juga ${lowPhrase} ${lowest.text}.`;
-        } else {
-          sentence2 = `Sementara itu, ${nickname} ${lowPhrase} ${lowest.text}.`;
+        const low = getPhrase(lowest.score);
+
+        // Dua capaian dengan predikat yang sama (A, B, C, maupun D) digabung dalam satu kalimat.
+        // Frasa predikat cukup disebut sekali agar deskripsi lebih ringkas dan alami.
+        if (high.predikat === low.predikat) {
+          const uraianPertama = highest.text.replace(/\bserta\b(?![\s\S]*\bserta\b)/i, 'dan');
+          return `${nickname} ${high.phrase} ${uraianPertama}, serta ${lowest.text}.`;
         }
 
-        return `${sentence1} ${sentence2}`;
+        // Jika capaian pertama sudah tuntas dan capaian kedua D, gunakan kontras yang wajar.
+        if (low.predikat === 'D') {
+          return `${nickname} ${high.phrase} ${highest.text}. Namun demikian, ia masih perlu bimbingan dalam ${lowest.text}.`;
+        }
+
+        // Jika kedua capaian sama-sama tuntas tetapi predikatnya berbeda, gunakan kalimat
+        // lanjutan dengan kata ganti agar nama tidak berulang dan tanpa "Sementara itu".
+        return `${nickname} ${high.phrase} ${highest.text}. Pada aspek lainnya, ia ${low.phrase} ${lowest.text}.`;
       },
 
       calcSubjectResult(studentId, subjectId) {
@@ -4165,22 +4167,91 @@
         const sakit = Math.max(0, Number(ext.sakit) || 0);
         const izin = Math.max(0, Number(ext.izin) || 0);
         const alpha = Math.max(0, Number(ext.alpha) || 0);
-        const totalTidakHadir = sakit + izin + alpha;
-        const kehadiranPerluDiperhatikan = alpha > 0 || totalTidakHadir >= 3;
+
+        // Penentuan gaya bahasa berdasarkan rentang ketidakhadiran.
+        // Jumlah hari tidak pernah ditampilkan dalam catatan rapor.
+        const rentangAbsensi = jumlah => {
+          if (jumlah <= 3) return 1;
+          if (jumlah <= 9) return 2;
+          if (jumlah <= 21) return 3;
+          return 4;
+        };
+
+        const kategoriAktif = [sakit, izin, alpha].filter(jumlah => jumlah > 0).length;
+        const catatanKehadiran = [];
+
+        if (kategoriAktif === 0) {
+          catatanKehadiran.push('Kehadiran selama semester ini baik dan perlu dipertahankan.');
+        } else if (kategoriAktif === 1 && sakit > 0) {
+          const redaksi = {
+            1: 'Sesekali, ia tidak dapat mengikuti pembelajaran karena kondisi kesehatan. Semoga kesehatannya tetap terjaga.',
+            2: 'Dalam beberapa kesempatan, ia perlu beristirahat karena kondisi kesehatan. Semoga kesehatannya semakin membaik agar dapat kembali belajar dengan nyaman.',
+            3: 'Kondisi kesehatannya beberapa kali membuatnya belum dapat mengikuti pembelajaran secara teratur. Dukungan keluarga dalam menjaga kesehatannya sangat diharapkan.',
+            4: 'Kondisi kesehatan cukup sering memengaruhi kehadirannya di sekolah. Perhatian dan kerja sama keluarga sangat diharapkan agar ia dapat mengikuti pembelajaran dengan lebih teratur.'
+          };
+          catatanKehadiran.push(redaksi[rentangAbsensi(sakit)]);
+        } else if (kategoriAktif === 1 && izin > 0) {
+          const redaksi = {
+            1: 'Sesekali, ia tidak dapat hadir karena keperluan izin. Semoga kehadirannya tetap terjaga agar kegiatan belajar berjalan lancar.',
+            2: 'Ada beberapa kesempatan ketika ia perlu izin sehingga tidak dapat mengikuti pembelajaran. Diharapkan kehadirannya ke depan lebih teratur agar tidak tertinggal materi.',
+            3: 'Kehadirannya selama semester ini masih perlu mendapat perhatian karena beberapa kali tidak dapat mengikuti pembelajaran karena izin. Dukungan orang tua diharapkan dapat membantu menjaga keteraturan kehadirannya.',
+            4: 'Keperluan izin cukup sering membuatnya tidak dapat mengikuti pembelajaran. Kerja sama keluarga dan sekolah diharapkan dapat membantu menjaga kehadirannya agar lebih teratur.'
+          };
+          catatanKehadiran.push(redaksi[rentangAbsensi(izin)]);
+        } else if (kategoriAktif === 1 && alpha > 0) {
+          const redaksi = {
+            1: 'Kehadirannya masih perlu diperhatikan. Sebaiknya setiap ketidakhadiran disampaikan kepada pihak sekolah agar kegiatan belajarnya tetap terpantau.',
+            2: 'Ia perlu membiasakan diri untuk hadir di sekolah secara lebih teratur. Peran serta orang tua dalam memantau kehadirannya akan sangat membantu.',
+            3: 'Kedisiplinan kehadirannya masih perlu mendapat perhatian. Kerja sama antara orang tua dan sekolah diharapkan dapat membantunya mengikuti pembelajaran secara teratur.',
+            4: 'Kehadirannya perlu mendapat perhatian khusus. Kerja sama yang lebih erat antara keluarga dan sekolah diharapkan dapat membantu membangun kebiasaan hadir secara teratur.'
+          };
+          catatanKehadiran.push(redaksi[rentangAbsensi(alpha)]);
+        } else {
+          // Jika beberapa jenis ketidakhadiran terjadi bersamaan, gunakan kalimat
+          // yang saling melengkapi dan hindari pengulangan frasa yang sama.
+          if (sakit > 0) {
+            const tingkat = rentangAbsensi(sakit);
+            const redaksiSakit = {
+              1: 'Sesekali, ia tidak dapat mengikuti pembelajaran karena kondisi kesehatan.',
+              2: 'Dalam beberapa kesempatan, ia perlu beristirahat karena kondisi kesehatan.',
+              3: 'Kondisi kesehatannya beberapa kali membuatnya tidak dapat mengikuti pembelajaran secara teratur.',
+              4: 'Kondisi kesehatan cukup sering memengaruhi kehadirannya di sekolah.'
+            };
+            catatanKehadiran.push(redaksiSakit[tingkat]);
+          }
+          if (izin > 0) {
+            const tingkat = rentangAbsensi(izin);
+            const redaksiIzin = {
+              1: 'Pada kesempatan lain, ia tidak dapat hadir karena keperluan izin.',
+              2: 'Ia juga beberapa kali perlu izin sehingga tidak dapat mengikuti pembelajaran.',
+              3: 'Ia juga beberapa kali tidak dapat mengikuti pembelajaran karena izin.',
+              4: 'Keperluan izin juga cukup sering membuatnya tidak dapat mengikuti pembelajaran.'
+            };
+            catatanKehadiran.push(redaksiIzin[tingkat]);
+          }
+          if (alpha > 0) {
+            const tingkat = rentangAbsensi(alpha);
+            const redaksiAlpa = {
+              1: 'Kedisiplinan kehadirannya juga perlu diperhatikan.',
+              2: 'Ia perlu lebih membiasakan diri hadir secara teratur.',
+              3: 'Kehadirannya perlu mendapat perhatian agar ia dapat mengikuti pembelajaran secara teratur.',
+              4: 'Kehadirannya memerlukan perhatian khusus dan kerja sama keluarga dengan sekolah.'
+            };
+            catatanKehadiran.push(redaksiAlpa[tingkat]);
+          }
+          if (sakit > 0 && izin > 0 && alpha === 0) {
+            catatanKehadiran.push('Semoga kesehatan dan kehadirannya tetap terjaga.');
+          } else if (sakit > 0 && alpha === 0 && izin === 0) {
+            catatanKehadiran.push('Semoga kesehatannya semakin baik.');
+          }
+        }
 
         const kalimatLanjutan = [];
-        // Bagian ekskul hanya muncul jika ada kegiatan dengan predikat.
+        // Bagian ekskul hanya muncul jika siswa memiliki kegiatan dengan predikat.
         if (namaKegiatan.length) {
           kalimatLanjutan.push(`Keaktifan dalam ${namaKegiatan.join(' dan ')} patut diapresiasi.`);
         }
-
-        if (kehadiranPerluDiperhatikan) {
-          kalimatLanjutan.push('Kehadiran perlu lebih diperhatikan agar kegiatan belajar tidak terganggu.');
-        } else if (totalTidakHadir === 0) {
-          kalimatLanjutan.push('Kehadiran selama semester ini juga baik dan perlu dipertahankan.');
-        } else {
-          kalimatLanjutan.push('Kehadiran tetap perlu dijaga.');
-        }
+        kalimatLanjutan.push(...catatanKehadiran);
 
         // Semua keterangan menjadi satu paragraf; nama siswa hanya disebut pada kalimat pembuka.
         return [kalimatPembuka, ...kalimatLanjutan]
