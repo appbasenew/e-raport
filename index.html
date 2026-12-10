@@ -622,7 +622,11 @@
         </button>
         <button data-tab="ekskul" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
           <i data-lucide="award" class="w-4 h-4 shrink-0"></i>
-          <span>Ekskul & Absensi</span>
+          <span>Ekskul</span>
+        </button>
+        <button data-tab="absensi" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
+          <i data-lucide="calendar-check" class="w-4 h-4 shrink-0"></i>
+          <span>Absensi</span>
         </button>
         <button data-tab="leger" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
           <i data-lucide="table" class="w-4 h-4 shrink-0"></i>
@@ -969,13 +973,14 @@
       </section>
 
       <!-- ===================================================================== -->
-      <!-- TAB 7: EKSKUL & ABSENSI                                               -->
+      <!-- ===================================================================== -->
+      <!-- TAB 7: EKSTRAKURIKULER                                                -->
       <!-- ===================================================================== -->
       <section id="tab-ekskul" class="tab-section hidden space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Ekstrakurikuler, Ketidakhadiran & Catatan Wali Kelas</h2>
-            <p class="text-sm text-slate-500 mt-0.5">Kelola predikat kegiatan ekstrakurikuler, rekap absensi, dan catatan motivasi personal pada raport (Halaman 2).</p>
+            <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Ekstrakurikuler</h2>
+            <p class="text-sm text-slate-500 mt-0.5">Kelola daftar kegiatan dan predikat keikutsertaan setiap peserta didik. Data ini digunakan dalam catatan Wali Kelas pada rapor.</p>
           </div>
         </div>
 
@@ -987,21 +992,17 @@
             <button type="button" onclick="AppUI.addEkskulItem()" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold">+ Tambah Ekskul</button>
           </div>
           <div id="ekskul-manage-list" class="flex flex-wrap gap-2"></div>
-          <p class="text-xs text-slate-500">Tambah kegiatan untuk membuat kolom penilaian baru bagi seluruh peserta didik. Hapus kegiatan akan menghapus kolom dan nilainya dari data raport.</p>
+          <p class="text-xs text-slate-500">Gunakan tombol × untuk menghapus kegiatan. Penghapusan akan meminta konfirmasi dan menghapus nilai kegiatan tersebut dari seluruh peserta didik.</p>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+          <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 text-xs text-slate-600">Pilih predikat untuk setiap peserta didik pada masing-masing kegiatan ekstrakurikuler.</div>
           <div class="table-sticky-container">
-            <table class="w-full text-xs text-left border-collapse">
+            <table class="w-full text-xs text-left border-collapse whitespace-nowrap">
               <thead class="bg-slate-800 text-white sticky top-0 z-20">
-                <tr>
+                <tr id="ekskul-thead-row">
                   <th class="py-3 px-3 text-center sticky-col-1 bg-slate-800 w-11">No</th>
-                  <th class="py-3 px-3 sticky-col-2 bg-slate-800 min-w-[180px]">Nama Siswa</th>
-                  <th class="py-3 px-2.5 min-w-[145px]">Ekstrakurikuler</th>
-                  <th class="py-3 px-2 text-center w-16 bg-amber-900/40">Sakit</th>
-                  <th class="py-3 px-2 text-center w-16 bg-amber-900/40">Izin</th>
-                  <th class="py-3 px-2 text-center w-16 bg-amber-900/40">Alpha</th>
-                  <th class="py-3 px-3 min-w-[340px]">Catatan Wali Kelas</th>
+                  <th class="py-3 px-3 sticky-col-2 bg-slate-800 min-w-[200px]">Nama Siswa</th>
                 </tr>
               </thead>
               <tbody id="ekskul-tbody" class="divide-y divide-slate-100"></tbody>
@@ -1011,6 +1012,41 @@
       </section>
 
       <!-- ===================================================================== -->
+      <!-- TAB 8: ABSENSI & CATATAN WALI KELAS                                  -->
+      <!-- ===================================================================== -->
+      <section id="tab-absensi" class="tab-section hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Absensi & Catatan Wali Kelas</h2>
+            <p class="text-sm text-slate-500 mt-0.5">Catatan otomatis merangkum hasil Nilai Mapel, keaktifan ekstrakurikuler, dan kehadiran. Catatan tambahan dapat diedit dan akan dicetak pada rapor.</p>
+          </div>
+        </div>
+
+        <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3 text-xs text-indigo-800 flex gap-2 items-start">
+          <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5"></i>
+          <span>Catatan otomatis dihitung ulang berdasarkan data terbaru. Kolom <strong>Catatan Tambahan / Penyesuaian</strong> digunakan untuk menambahkan atau menyesuaikan pesan Wali Kelas; isinya digabungkan dengan catatan otomatis pada Cetak Raport.</span>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+          <div class="table-sticky-container">
+            <table class="w-full text-xs text-left border-collapse min-w-[1180px]">
+              <thead class="bg-slate-800 text-white sticky top-0 z-20">
+                <tr>
+                  <th class="py-3 px-3 text-center sticky-col-1 bg-slate-800 w-11">No</th>
+                  <th class="py-3 px-3 sticky-col-2 bg-slate-800 min-w-[190px]">Nama Siswa</th>
+                  <th class="py-3 px-2 text-center w-20 bg-amber-900/40">Sakit</th>
+                  <th class="py-3 px-2 text-center w-20 bg-amber-900/40">Izin</th>
+                  <th class="py-3 px-2 text-center w-20 bg-rose-900/50">Alpa</th>
+                  <th class="py-3 px-3 min-w-[420px]">Catatan Otomatis (berdasarkan data)</th>
+                  <th class="py-3 px-3 min-w-[300px]">Catatan Tambahan / Penyesuaian</th>
+                </tr>
+              </thead>
+              <tbody id="absensi-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
       <!-- TAB 8: LEGER NILAI                                                    -->
       <!-- ===================================================================== -->
       <section id="tab-leger" class="tab-section hidden space-y-5">
@@ -2031,7 +2067,7 @@
         };
       });
 
-      // 8. Ekstrakurikuler, Absensi & 23 Catatan Wali Kelas Personal
+      // 8. Ekstrakurikuler dan data absensi siswa
       const personalNotes = [
         'Abigail menunjukkan prestasi akademik dan sikap yang sangat membanggakan. Pertahankan semangat belajarmu dan teruslah menjadi teladan yang baik bagi teman-teman di kelas.',
         'Adiva adalah anak yang sopan, rajin, dan tekun dalam menyelesaikan setiap tugas. Tingkatkan terus rasa percaya dirimu saat berdiskusi maupun tampil di depan kelas.',
@@ -2068,7 +2104,9 @@
           sakit: idx === 5 || idx === 10 ? 1 : 0,
           izin: idx === 12 || idx === 20 ? 1 : 0,
           alpha: 0,
-          catatan: personalNotes[idx]
+          catatan: '',
+          catatanLegacyTemplate: personalNotes[idx],
+          catatanTambahan: ''
         };
       });
 
@@ -2156,9 +2194,30 @@
           this.data = createInitialData();
           this.save(false);
         }
+        this.migrateTeacherNotes(createInitialData().extras);
         if (this.data.students.length > 0 && !this.data.students.find(s => s.id === this.ui.printStudentId)) {
           this.ui.printStudentId = this.data.students[0].id;
         }
+      },
+
+      migrateTeacherNotes(legacySeedExtras = {}) {
+        this.data.extras = this.data.extras || {};
+        this.data.students.forEach(st => {
+          const ext = this.data.extras[st.id] || (this.data.extras[st.id] = {});
+          const oldNote = String(ext.catatan || '').trim();
+          const legacyDefault = String(legacySeedExtras[st.id]?.catatanLegacyTemplate || '').trim();
+          if (typeof ext.catatanTambahan !== 'string') {
+            // Catatan personal pada versi lama adalah teks contoh bawaan; jangan anggap sebagai catatan guru.
+            ext.catatanTambahan = oldNote && oldNote !== legacyDefault ? oldNote : '';
+          }
+          ext.sakit = Math.max(0, Number(ext.sakit) || 0);
+          ext.izin = Math.max(0, Number(ext.izin) || 0);
+          ext.alpha = Math.max(0, Number(ext.alpha) || 0);
+          ext.ekskulValues = ext.ekskulValues || {};
+          delete ext.catatan;
+          delete ext.catatanLegacyTemplate;
+        });
+        this.save(false);
       },
 
       save(showIndicator = true) {
@@ -2185,13 +2244,17 @@
     };
 
     const RaportEngine = {
+      formatStudentName(name) {
+        return String(name || '').trim().toLocaleLowerCase('id-ID').replace(/(^|[\s'’-])([a-zà-öø-ÿ])/g, (match, separator, letter) => separator + letter.toLocaleUpperCase('id-ID'));
+      },
+
       getNickname(fullName) {
         if (!fullName) return 'Siswa';
         const parenMatch = fullName.match(/\(([^)]+)\)/);
         if (parenMatch && parenMatch[1].trim()) {
-          return parenMatch[1].trim();
+          return this.formatStudentName(parenMatch[1].trim());
         }
-        return fullName.trim().split(/\s+/)[0];
+        return this.formatStudentName(fullName.trim().split(/\s+/)[0]);
       },
 
       // Hitung Analisis SAS 1 siswa pada 1 mapel
@@ -2583,6 +2646,7 @@
         else if (tab === 'analisis') this.renderAnalisisSAS();
         else if (tab === 'nilai') this.renderNilai();
         else if (tab === 'ekskul') this.renderEkskul();
+        else if (tab === 'absensi') this.renderAbsensi();
         else if (tab === 'leger') this.renderLeger();
         else if (tab === 'cetak') this.renderCetak();
         else if (tab === 'cetaktabel') this.renderCetakTabel();
@@ -3080,7 +3144,7 @@
           sakit: 0,
           izin: 0,
           alpha: 0,
-          catatan: 'Terus tingkatkan semangat belajar dan kedisiplinan di sekolah maupun di rumah.'
+          catatanTambahan: ''
         };
 
         AppState.save(true);
@@ -3325,7 +3389,7 @@
             const st={id,nis:o.nis||'',nisn:o.nisn||'',nama:o.nama,kelas:o.kelas||'5A',jk:(o.jk||'L').toUpperCase()==='P'?'P':'L',tempatLahir:o.tempatLahir||'',tanggalLahir:o.tanggalLahir||'',agama:o.agama||'',namaAyah:o.namaAyah||'',namaIbu:o.namaIbu||'',pekerjaanOrtu:o.pekerjaanOrtu||'',alamat:o.alamat||''};
             AppState.data.students.push(st); AppState.data.scores[id]={};
             SUBJECT_META.forEach(m=>{AppState.data.scores[id][m.id]={praktek:Array(m.aspekPraktek.length).fill(0),tp:[0,0,0,0,0,0],sas:0,manualDesc:''}; const a=AppState.data.analysisSAS[m.id];if(a){a.studentScores[id]=Array((a.items||[]).length).fill(0);}});
-            AppState.data.extras[id]={pramuka:'-',kolintang:'-',tari:'-',maengket:'-',ekskulValues:Object.fromEntries((AppState.data.ekskulItems||[]).map(item=>[item.id,'-'])),sakit:0,izin:0,alpha:0,catatan:''}; added++;
+            AppState.data.extras[id]={pramuka:'-',kolintang:'-',tari:'-',maengket:'-',ekskulValues:Object.fromEntries((AppState.data.ekskulItems||[]).map(item=>[item.id,'-'])),sakit:0,izin:0,alpha:0,catatanTambahan:''}; added++;
           });
           AppState.save(true); this.renderSiswa(); this.showToast(`${added} siswa ditambahkan; ${skipped} data duplikat dilewati.`);
         } catch(err){ this.showToast(err.message||'Gagal membaca file CSV.','error'); }
@@ -3373,8 +3437,8 @@
           sheets.push(`<section class="print-sheet"><h2>NILAI SUMATIF & CAPAIAN KOMPETENSI</h2>${table(['Nama Siswa','Mata Pelajaran','Nilai Sumatif','Predikat','Capaian Kompetensi'],rows)}</section>`);
         }
         if(selected.includes('ekskul')){
-          const rows=students.map((st,i)=>{const e=extras[st.id]||{};return [i+1,st.nama,e.pramuka||'-',e.kolintang||'-',e.tari||'-',e.maengket||'-',e.sakit||0,e.izin||0,e.alpha||0,e.catatan||'-'];});
-          sheets.push(`<section class="print-sheet"><h2>EKSTRAKURIKULER, KETIDAKHADIRAN & CATATAN WALI KELAS</h2>${table(['No','Nama Siswa','Pramuka','Kolintang','Tari','Maengket','Sakit','Izin','Alpa','Catatan Wali Kelas'],rows)}</section>`);
+          const rows=students.map((st,i)=>{const e=extras[st.id]||{};return [i+1,st.nama,...(AppState.data.ekskulItems||[]).map(item=>e.ekskulValues?.[item.id]??e[item.id]??'-'),e.sakit||0,e.izin||0,e.alpha||0,this.getTeacherNoteText(st.id)];});
+          sheets.push(`<section class="print-sheet"><h2>EKSTRAKURIKULER, ABSENSI & CATATAN WALI KELAS</h2>${table(['No','Nama Siswa',...(AppState.data.ekskulItems||[]).map(item=>item.nama),'Sakit','Izin','Alpa','Catatan Wali Kelas'],rows)}</section>`);
         }
         if(selected.includes('rekapan')){
           const leger=RaportEngine.calcAllLeger();
@@ -4018,43 +4082,145 @@
       },
 
       // ------------------------------------------------------------------------
-      // 7. RENDER EKSKUL & ABSENSI
+      // 7. RENDER EKSTRAKURIKULER
       // ------------------------------------------------------------------------
       renderEkskul() {
-        const ekskulOptions = ['-', 'Sangat Baik', 'Baik', 'Cukup'];
+        const options = ['-', 'Sangat Baik', 'Baik', 'Cukup'];
         const items = AppState.data.ekskulItems || [];
         const manage = document.getElementById('ekskul-manage-list');
-        if (manage) manage.innerHTML = items.map((item, i) => `
-          <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 text-xs font-medium">
-            ${i + 1}. ${this.escapeHtml(item.nama)}
-            <button type="button" title="Hapus ${this.escapeHtml(item.nama)}" onclick="AppUI.removeEkskulItem('${item.id}')" class="text-rose-600 hover:text-rose-800 font-bold">×</button>
-          </span>`).join('');
-        const header = document.querySelector('#tab-ekskul thead tr');
-        if (header) {
-          // Header kegiatan dibuat ulang agar jumlah kolom selalu sesuai daftar ekskul.
-          header.innerHTML = `<th class="py-3 px-3 text-center sticky-col-1 bg-slate-800 w-11">No</th><th class="py-3 px-3 sticky-col-2 bg-slate-800 min-w-[180px]">Nama Siswa</th>${items.map((item,i)=>`<th class="py-3 px-2.5 min-w-[145px]">${i+1}. ${this.escapeHtml(item.nama)}</th>`).join('')}<th class="py-3 px-2 text-center w-16 bg-amber-900/40">Sakit</th><th class="py-3 px-2 text-center w-16 bg-amber-900/40">Izin</th><th class="py-3 px-2 text-center w-16 bg-amber-900/40">Alpha</th><th class="py-3 px-3 min-w-[340px]">Catatan Wali Kelas</th>`;
+        if (manage) {
+          manage.innerHTML = items.map((item, i) => `
+            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 text-xs font-medium">
+              ${i + 1}. ${this.escapeHtml(item.nama)}
+              <button type="button" title="Hapus ${this.escapeHtml(item.nama)}" onclick="AppUI.removeEkskulItem('${item.id}')" class="text-rose-600 hover:text-rose-800 font-bold">×</button>
+            </span>`).join('');
         }
-        document.getElementById('ekskul-tbody').innerHTML = AppState.data.students.map((st, idx) => {
-          const ext = AppState.data.extras[st.id] || (AppState.data.extras[st.id] = { sakit: 0, izin: 0, alpha: 0, catatan: '', ekskulValues: {} });
+        const header = document.getElementById('ekskul-thead-row');
+        if (header) {
+          header.innerHTML = `<th class="py-3 px-3 text-center sticky-col-1 bg-slate-800 w-11">No</th>
+            <th class="py-3 px-3 sticky-col-2 bg-slate-800 min-w-[200px]">Nama Siswa</th>
+            ${items.map((item, i) => `<th class="py-3 px-2.5 min-w-[155px]">${i + 1}. ${this.escapeHtml(item.nama)}</th>`).join('')}`;
+        }
+        const tbody = document.getElementById('ekskul-tbody');
+        if (!tbody) return;
+        tbody.innerHTML = AppState.data.students.map((st, idx) => {
+          const ext = AppState.data.extras[st.id] || (AppState.data.extras[st.id] = { ekskulValues: {} });
           ext.ekskulValues = ext.ekskulValues || {};
           const cells = items.map(item => {
             const val = ext.ekskulValues[item.id] ?? ext[item.id] ?? '-';
-            return `<td class="py-2 px-2"><select onchange="AppUI.updateEkskulValue('${st.id}','${item.id}',this.value)" class="w-full px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700">${ekskulOptions.map(opt=>`<option value="${opt}" ${val===opt?'selected':''}>${opt}</option>`).join('')}</select></td>`;
+            return `<td class="py-2 px-2"><select aria-label="${this.escapeHtml(item.nama)} ${this.escapeHtml(st.nama)}" onchange="AppUI.updateEkskulValue('${st.id}','${item.id}',this.value)" class="w-full px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700">${options.map(opt => `<option value="${opt}" ${val === opt ? 'selected' : ''}>${opt}</option>`).join('')}</select></td>`;
           }).join('');
-          return `<tr class="hover:bg-slate-50/80 transition align-top"><td class="py-2.5 px-3 text-center font-semibold text-slate-500 sticky-col-1 bg-white">${idx+1}</td><td class="py-2.5 px-3 font-semibold text-slate-800 sticky-col-2 bg-white">${this.escapeHtml(st.nama)}</td>${cells}
-            <td class="py-2 px-1.5 text-center"><input type="number" min="0" max="99" value="${Number(ext.sakit)||0}" onchange="AppUI.updateExtraField('${st.id}','sakit',Number(this.value)||0)" class="w-12 px-1.5 py-1.5 text-center font-bold bg-amber-50/50 border border-amber-200 rounded-lg" /></td>
-            <td class="py-2 px-1.5 text-center"><input type="number" min="0" max="99" value="${Number(ext.izin)||0}" onchange="AppUI.updateExtraField('${st.id}','izin',Number(this.value)||0)" class="w-12 px-1.5 py-1.5 text-center font-bold bg-amber-50/50 border border-amber-200 rounded-lg" /></td>
-            <td class="py-2 px-1.5 text-center"><input type="number" min="0" max="99" value="${Number(ext.alpha)||0}" onchange="AppUI.updateExtraField('${st.id}','alpha',Number(this.value)||0)" class="w-12 px-1.5 py-1.5 text-center font-bold bg-rose-50/50 border border-rose-200 rounded-lg" /></td>
-            <td class="py-1.5 px-2.5">
-              <label class="block text-[10px] font-semibold text-slate-500 mb-1">Catatan utama (dapat diedit)</label>
-              <textarea rows="3" oninput="AppUI.updateExtraField('${st.id}','catatan',this.value)" placeholder="Tulis atau sesuaikan catatan wali kelas..." class="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs leading-relaxed text-slate-700">${this.escapeHtml(ext.catatan||'')}</textarea>
-              <details class="mt-1">
-                <summary class="cursor-pointer text-[11px] font-semibold text-blue-700">+ Tambahkan catatan tambahan</summary>
-                <textarea id="catatan-tambahan-${st.id}" rows="2" placeholder="Tulis catatan tambahan yang ingin digabungkan..." class="mt-1 w-full px-2.5 py-1.5 bg-blue-50 border border-blue-200 rounded-xl text-xs"></textarea>
-                <button type="button" onclick="AppUI.appendCatatanTambahan('${st.id}')" class="mt-1 px-2.5 py-1 rounded-lg bg-blue-600 text-white text-[11px] font-semibold">Gabungkan ke catatan utama</button>
-              </details>
-            </td></tr>`;
+          return `<tr class="hover:bg-slate-50/80 transition align-top">
+            <td class="py-2.5 px-3 text-center font-semibold text-slate-500 sticky-col-1 bg-white">${idx + 1}</td>
+            <td class="py-2.5 px-3 font-semibold text-slate-800 sticky-col-2 bg-white">${this.escapeHtml(st.nama)}</td>${cells}
+          </tr>`;
         }).join('');
+      },
+
+      // ------------------------------------------------------------------------
+      // 8. RENDER ABSENSI & CATATAN WALI KELAS
+      // ------------------------------------------------------------------------
+      generateTeacherNote(studentId) {
+        const student = AppState.data.students.find(st => st.id === studentId);
+        if (!student) return '';
+
+        const ext = AppState.data.extras[studentId] || {};
+        const namaSiswa = RaportEngine.getNickname(student.nama) || String(student.nama || '').trim();
+        const results = SUBJECT_META.map(meta => ({
+          meta,
+          result: RaportEngine.calcSubjectResult(studentId, meta.id)
+        })).filter(item => Number.isFinite(Number(item.result.nilaiAkhir)));
+
+        let kalimatPembuka = '';
+        if (results.length) {
+          const tuntas = results.filter(item => item.result.tuntas);
+          const perluDitingkatkan = results
+            .filter(item => !item.result.tuntas)
+            .sort((a, b) => a.result.nilaiAkhir - b.result.nilaiAkhir);
+          const proporsiTuntas = tuntas.length / results.length;
+
+          if (perluDitingkatkan.length === 0) {
+            kalimatPembuka = `${namaSiswa} menunjukkan hasil belajar yang baik dan telah mencapai target pada seluruh mata pelajaran.`;
+          } else if (proporsiTuntas >= 0.5) {
+            kalimatPembuka = `${namaSiswa} sudah menunjukkan kemajuan belajar yang baik. Pemahaman pada ${perluDitingkatkan[0].meta.namaRaport} masih perlu ditingkatkan.`;
+          } else {
+            kalimatPembuka = `${namaSiswa} masih perlu mendapat pendampingan pada ${perluDitingkatkan[0].meta.namaRaport} agar pemahamannya semakin baik.`;
+          }
+        } else {
+          kalimatPembuka = `${namaSiswa} diharapkan terus bersemangat dan tekun mengikuti pembelajaran.`;
+        }
+
+        // Gunakan nama kegiatan yang mudah dipahami orang tua; hindari nama formal yang terlalu panjang.
+        const tampilkanNamaEkskul = (nama) => {
+          const normal = String(nama || '').toLocaleLowerCase('id-ID').replace(/[^a-z]/g, '');
+          if (normal.includes('prajamudakarana') || normal === 'pramuka') return 'Kegiatan Pramuka';
+          return String(nama || '').trim();
+        };
+        const kegiatanAktif = (AppState.data.ekskulItems || []).map(item => ({
+          nama: tampilkanNamaEkskul(item.nama),
+          predikat: ext.ekskulValues?.[item.id] ?? ext[item.id] ?? '-'
+        })).filter(item => item.predikat && item.predikat !== '-');
+        const namaKegiatan = [...new Set(kegiatanAktif.map(item => item.nama).filter(Boolean))].slice(0, 2);
+
+        const sakit = Math.max(0, Number(ext.sakit) || 0);
+        const izin = Math.max(0, Number(ext.izin) || 0);
+        const alpha = Math.max(0, Number(ext.alpha) || 0);
+        const totalTidakHadir = sakit + izin + alpha;
+        const kehadiranPerluDiperhatikan = alpha > 0 || totalTidakHadir >= 3;
+
+        const kalimatLanjutan = [];
+        // Bagian ekskul hanya muncul jika ada kegiatan dengan predikat.
+        if (namaKegiatan.length) {
+          kalimatLanjutan.push(`Keaktifan dalam ${namaKegiatan.join(' dan ')} patut diapresiasi.`);
+        }
+
+        if (kehadiranPerluDiperhatikan) {
+          kalimatLanjutan.push('Kehadiran perlu lebih diperhatikan agar kegiatan belajar tidak terganggu.');
+        } else if (totalTidakHadir === 0) {
+          kalimatLanjutan.push('Kehadiran selama semester ini juga baik dan perlu dipertahankan.');
+        } else {
+          kalimatLanjutan.push('Kehadiran tetap perlu dijaga.');
+        }
+
+        // Semua keterangan menjadi satu paragraf; nama siswa hanya disebut pada kalimat pembuka.
+        return [kalimatPembuka, ...kalimatLanjutan]
+          .filter(Boolean)
+          .join(' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      },
+
+      getTeacherNoteText(studentId) {
+        const ext = AppState.data.extras[studentId] || {};
+        const automatic = this.generateTeacherNote(studentId);
+        // Gabungkan catatan manual menjadi satu paragraf, tanpa mengulang nama siswa.
+        const tambahan = String(ext.catatanTambahan || '').replace(/\s+/g, ' ').trim();
+        return [automatic, tambahan].filter(Boolean).join(' ').trim();
+      },
+
+      renderAbsensi() {
+        const tbody = document.getElementById('absensi-tbody');
+        if (!tbody) return;
+        tbody.innerHTML = AppState.data.students.map((st, idx) => {
+          const ext = AppState.data.extras[st.id] || (AppState.data.extras[st.id] = { sakit: 0, izin: 0, alpha: 0, ekskulValues: {}, catatanTambahan: '' });
+          const note = this.generateTeacherNote(st.id);
+          return `<tr class="align-top hover:bg-slate-50/70">
+            <td class="py-3 px-3 text-center font-semibold text-slate-500 sticky-col-1 bg-white">${idx + 1}</td>
+            <td class="py-3 px-3 font-semibold text-slate-800 sticky-col-2 bg-white">${this.escapeHtml(st.nama)}</td>
+            <td class="py-2 px-1.5 text-center"><input type="number" min="0" max="99" value="${Number(ext.sakit) || 0}" aria-label="Sakit ${this.escapeHtml(st.nama)}" onchange="AppUI.updateExtraField('${st.id}','sakit',Number(this.value)||0)" class="w-14 px-1.5 py-1.5 text-center font-bold bg-amber-50 border border-amber-200 rounded-lg" /></td>
+            <td class="py-2 px-1.5 text-center"><input type="number" min="0" max="99" value="${Number(ext.izin) || 0}" aria-label="Izin ${this.escapeHtml(st.nama)}" onchange="AppUI.updateExtraField('${st.id}','izin',Number(this.value)||0)" class="w-14 px-1.5 py-1.5 text-center font-bold bg-amber-50 border border-amber-200 rounded-lg" /></td>
+            <td class="py-2 px-1.5 text-center"><input type="number" min="0" max="99" value="${Number(ext.alpha) || 0}" aria-label="Alpa ${this.escapeHtml(st.nama)}" onchange="AppUI.updateExtraField('${st.id}','alpha',Number(this.value)||0)" class="w-14 px-1.5 py-1.5 text-center font-bold bg-rose-50 border border-rose-200 rounded-lg" /></td>
+            <td class="py-3 px-3 min-w-[420px]"><div class="rounded-lg bg-slate-50 border border-slate-200 p-3 text-xs leading-relaxed text-slate-700 text-justify">${this.escapeHtml(note)}</div></td>
+            <td class="py-2 px-3 min-w-[300px]"><textarea rows="4" oninput="AppUI.updateTeacherNoteAddition('${st.id}',this.value)" placeholder="Tambahkan atau sesuaikan catatan Wali Kelas untuk peserta didik ini..." class="w-full min-w-[270px] px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs leading-relaxed text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">${this.escapeHtml(ext.catatanTambahan || '')}</textarea>
+              <div class="text-[10px] text-slate-400 mt-1">Catatan tambahan digabungkan setelah catatan otomatis pada rapor.</div></td>
+          </tr>`;
+        }).join('');
+      },
+
+      updateTeacherNoteAddition(studentId, value) {
+        if (!AppState.data.extras[studentId]) AppState.data.extras[studentId] = {};
+        AppState.data.extras[studentId].catatanTambahan = String(value || '');
+        AppState.save(true);
       },
 
       addEkskulItem() {
@@ -4066,9 +4232,13 @@
         AppState.data.ekskulItems.push({ id, nama });
         AppState.data.students.forEach(st => {
           const ext = AppState.data.extras[st.id] || (AppState.data.extras[st.id] = {});
-          ext.ekskulValues = ext.ekskulValues || {}; ext.ekskulValues[id] = '-';
+          ext.ekskulValues = ext.ekskulValues || {};
+          ext.ekskulValues[id] = '-';
         });
-        AppState.save(true); if (input) input.value = ''; this.renderEkskul(); this.showToast(`Ekskul "${nama}" berhasil ditambahkan`);
+        AppState.save(true);
+        if (input) input.value = '';
+        this.renderEkskul();
+        this.showToast(`Ekskul "${nama}" berhasil ditambahkan`);
       },
 
       removeEkskulItem(id) {
@@ -4076,33 +4246,27 @@
         if (!item) return;
         this.openModal({ title: 'Hapus Ekstrakurikuler?', message: `Kolom "${item.nama}" dan seluruh nilainya untuk semua siswa akan dihapus. Lanjutkan?`, confirmText: 'Hapus Ekskul', danger: true, onConfirm: () => {
           AppState.data.ekskulItems = AppState.data.ekskulItems.filter(x => x.id !== id);
-          AppState.data.students.forEach(st => { const ext=AppState.data.extras[st.id]; if(ext?.ekskulValues) delete ext.ekskulValues[id]; });
-          AppState.save(true); this.renderEkskul(); this.showToast(`Ekskul "${item.nama}" dihapus`, 'warning');
+          AppState.data.students.forEach(st => { const ext = AppState.data.extras[st.id]; if (ext?.ekskulValues) delete ext.ekskulValues[id]; });
+          AppState.save(true);
+          this.renderEkskul();
+          this.showToast(`Ekskul "${item.nama}" dihapus`, 'warning');
         }});
       },
 
       updateEkskulValue(studentId, itemId, value) {
         if (!AppState.data.extras[studentId]) AppState.data.extras[studentId] = {};
-        const ext = AppState.data.extras[studentId]; ext.ekskulValues = ext.ekskulValues || {}; ext.ekskulValues[itemId] = value;
+        const ext = AppState.data.extras[studentId];
+        ext.ekskulValues = ext.ekskulValues || {};
+        ext.ekskulValues[itemId] = value;
         AppState.save(true);
-      },
-
-      appendCatatanTambahan(studentId) {
-        const input = document.getElementById(`catatan-tambahan-${studentId}`);
-        const tambahan = (input?.value || '').trim();
-        if (!tambahan) { this.showToast('Isi catatan tambahan terlebih dahulu.', 'warning'); return; }
-        const ext = AppState.data.extras[studentId] || (AppState.data.extras[studentId] = {});
-        ext.catatan = [ext.catatan, tambahan].filter(Boolean).join(' ');
-        AppState.save(true);
-        this.renderEkskul();
-        this.showToast('Catatan tambahan berhasil digabungkan.');
       },
 
       updateExtraField(studentId, field, value) {
         if (!AppState.data.extras[studentId]) AppState.data.extras[studentId] = {};
-        AppState.data.extras[studentId][field] = value;
+        AppState.data.extras[studentId][field] = Math.max(0, Math.min(99, Number(value) || 0));
         AppState.save(true);
-        this.showToast('Data ekskul / absensi / catatan tersimpan');
+        if (AppState.ui.activeTab === 'absensi') this.renderAbsensi();
+        else this.showToast('Data absensi tersimpan.');
       },
 
       // ------------------------------------------------------------------------
@@ -4385,12 +4549,9 @@
           <!-- ==================== HALAMAN 2: B. EKSTRAKURIKULER, C. KETIDAKHADIRAN, D. CATATAN & TTD ==================== -->
           <div class="f4-page">
             <!-- Header Ringkas Halaman 2 -->
-            <div class="raport-font-header-halaman-2" style="border-bottom: 1.5px solid #000; padding-bottom: 6px; margin-bottom: 14px; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; font-size: 12px;">
-              <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 2px;">
-                <div><strong>Nama:</strong> ${this.escapeHtml(st.nama)}</div>
-                <div><strong>NISN:</strong> ${this.escapeHtml(st.nisn)}</div>
-              </div>
-              <div style="text-align: right;"><strong>Kelas:</strong> ${this.escapeHtml(sch.kelasFase)} • <strong>Semester:</strong> ${this.escapeHtml(sch.semester)}</div>
+            <div class="raport-font-header-halaman-2" style="border-bottom: 1.5px solid #000; padding-bottom: 6px; margin-bottom: 14px; display: flex; justify-content: space-between; font-size: 12px;">
+              <div><strong>Nama:</strong> ${this.escapeHtml(st.nama)} (NISN: ${this.escapeHtml(st.nisn)})</div>
+              <div><strong>Kelas:</strong> ${this.escapeHtml(sch.kelasFase)} • <strong>Semester:</strong> ${this.escapeHtml(sch.semester)}</div>
             </div>
 
             <!-- B. EKSTRAKURIKULER -->
@@ -4428,7 +4589,7 @@
             <!-- D. CATATAN WALI KELAS -->
             <div class="raport-font-judul-d" style="font-weight: bold; margin-bottom: 6px; font-size: 12px;">D. CATATAN WALI KELAS</div>
             <div class="raport-font-isi-catatan" style="border: 1px solid #000; padding: 10px 12px; min-height: 92px; margin-bottom: 28px; font-size: 12px; text-align: justify; line-height: 1.45;">
-              ${this.escapeHtml(ext.catatan || '-')}
+              ${this.escapeHtml(this.getTeacherNoteText(st.id)).replace(/\n/g, '<br>')}
             </div>
 
             <!-- BLOK TANDA TANGAN -->
@@ -4537,6 +4698,7 @@
               });
             }
             AppState.data.extras = AppState.data.extras || seed.extras;
+            AppState.migrateTeacherNotes(seed.extras);
             AppState.data.students.forEach(st => {
               const ext = AppState.data.extras[st.id] || (AppState.data.extras[st.id] = {});
               ext.ekskulValues = ext.ekskulValues || {};
