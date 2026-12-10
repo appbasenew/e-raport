@@ -336,127 +336,6 @@
     }
 
 
-    /* Homepage pembuka E-Rapor */
-    #homepage-screen {
-      --home-navy: #102447;
-      --home-blue: #2458a6;
-      --home-cyan: #6bb7d5;
-      position: relative;
-      min-height: 100vh;
-      overflow: hidden;
-      color: #142642;
-      background:
-        radial-gradient(ellipse at 82% 16%, rgba(104, 178, 218, .22), transparent 31%),
-        radial-gradient(ellipse at 10% 88%, rgba(70, 117, 184, .13), transparent 32%),
-        linear-gradient(135deg, #f7faff 0%, #edf4fb 52%, #eaf2f9 100%);
-      isolation: isolate;
-    }
-    .home-bg-orb { position:absolute; border-radius:50%; pointer-events:none; z-index:-1; filter:blur(1px); }
-    .home-orb-one { width:430px; height:430px; right:-160px; top:170px; border:1px solid rgba(58,107,164,.13); box-shadow:0 0 0 38px rgba(58,107,164,.025),0 0 0 78px rgba(58,107,164,.02); }
-    .home-orb-two { width:260px; height:260px; left:-130px; top:300px; background:rgba(91,151,197,.06); }
-    .home-shell { width:min(1180px, calc(100% - 64px)); margin:0 auto; position:relative; }
-    .home-topbar { display:flex; align-items:center; justify-content:space-between; padding:27px 0; border-bottom:1px solid rgba(35,70,116,.12); }
-    .home-brand { display:flex; align-items:center; gap:13px; }
-    .home-brand-mark { width:48px; height:48px; border-radius:15px; display:grid; place-items:center; color:white; background:linear-gradient(145deg,#356fc0,#173b75); font-size:17px; font-weight:800; box-shadow:0 8px 20px rgba(35,79,137,.2); }
-    .home-brand-title { font-size:14px; letter-spacing:.12em; font-weight:800; color:#18365f; }
-    .home-brand-subtitle { font-size:12px; color:#647892; margin-top:3px; }
-    .home-topbar-tag { display:flex; align-items:center; gap:9px; border:1px solid rgba(48,88,139,.16); border-radius:999px; padding:9px 14px; background:rgba(255,255,255,.58); color:#506985; font-size:11px; font-weight:700; letter-spacing:.04em; }
-    .home-status-dot { width:7px; height:7px; border-radius:50%; background:#36a68a; box-shadow:0 0 0 4px rgba(54,166,138,.12); }
-    .home-hero-grid { display:grid; grid-template-columns:1.05fr .95fr; align-items:center; gap:54px; padding:68px 0 55px; }
-    .home-copy { position:relative; z-index:1; }
-    .home-eyebrow { display:flex; align-items:center; gap:11px; color:#376aa7; font-size:10px; font-weight:800; letter-spacing:.18em; }
-    .home-eyebrow-line { height:2px; width:27px; background:#5c9dc2; border-radius:2px; }
-    .home-copy h1 { margin:20px 0 17px; color:#142a49; font-size:clamp(38px,4.4vw,58px); line-height:1.08; letter-spacing:-.045em; font-weight:800; }
-    .home-copy h1 span { color:#2d68ad; }
-    .home-description { max-width:560px; color:#62748c; font-size:14px; line-height:1.9; margin:0; }
-    .home-meta-row { display:flex; flex-wrap:wrap; gap:11px; margin:28px 0 27px; }
-    .home-meta-pill { display:flex; align-items:center; gap:10px; padding:10px 13px; border:1px solid #dbe5f0; background:rgba(255,255,255,.75); border-radius:12px; }
-    .home-meta-icon { width:30px; height:30px; border-radius:9px; display:grid; place-items:center; background:#e8f1fb; color:#3267a5; font-size:16px; }
-    .home-meta-pill small,.home-meta-pill strong { display:block; }
-    .home-meta-pill small { color:#8190a4; font-size:9px; margin-bottom:3px; }
-    .home-meta-pill strong { color:#304968; font-size:11px; }
-    .home-start-button { display:inline-flex; align-items:center; justify-content:center; gap:24px; border:0; border-radius:12px; padding:15px 18px 15px 22px; color:white; background:linear-gradient(110deg,#2d68ae,#214b8c); box-shadow:0 12px 25px rgba(37,83,145,.23); font-size:13px; font-weight:800; cursor:pointer; transition:transform .18s ease,box-shadow .18s ease,filter .18s ease; }
-    .home-start-button:hover { transform:translateY(-2px); box-shadow:0 16px 30px rgba(37,83,145,.28); filter:brightness(1.05); }
-    .home-start-button:focus-visible { outline:3px solid #8dc9e3; outline-offset:4px; }
-    .home-start-arrow { width:26px; height:26px; border-radius:8px; display:grid; place-items:center; background:rgba(255,255,255,.17); font-size:18px; line-height:1; }
-    .home-helper { display:flex; align-items:center; gap:8px; margin-top:14px; color:#7a8ba0; font-size:10px; }
-    .home-helper-check { display:grid; place-items:center; width:16px; height:16px; border-radius:50%; background:#e2f4ed; color:#25876b; font-size:10px; font-weight:800; }
-    .home-visual { min-height:390px; position:relative; display:flex; align-items:center; justify-content:center; }
-    .home-visual-glow { position:absolute; width:365px; height:365px; border-radius:50%; background:linear-gradient(140deg,rgba(82,150,207,.2),rgba(120,188,211,.07)); box-shadow:inset 0 0 0 1px rgba(70,129,183,.12),0 0 0 24px rgba(255,255,255,.2); }
-    .home-report-card { width:min(390px,92%); position:relative; z-index:1; padding:23px; border:1px solid rgba(255,255,255,.9); border-radius:20px; background:rgba(255,255,255,.91); box-shadow:0 28px 70px rgba(31,66,110,.16),0 3px 12px rgba(38,77,125,.06); transform:rotate(1.1deg); }
-    .home-report-topline { display:flex; align-items:center; gap:10px; padding-bottom:17px; border-bottom:1px solid #edf1f6; }
-    .home-report-mini-logo { width:35px; height:35px; display:grid; place-items:center; border-radius:10px; background:#e9f1fb; color:#285d9c; font-size:12px; font-weight:800; }
-    .home-report-topline b,.home-report-topline small { display:block; }
-    .home-report-topline b { color:#284568; font-size:10px; letter-spacing:.09em; }
-    .home-report-topline small { color:#92a0b2; font-size:9px; margin-top:3px; }
-    .home-report-menu { margin-left:auto; color:#a1adbd; letter-spacing:2px; }
-    .home-report-heading { padding:20px 0 18px; }
-    .home-report-heading small,.home-report-heading b,.home-report-heading span { display:block; }
-    .home-report-heading small { color:#4b86bb; font-weight:800; letter-spacing:.13em; font-size:9px; }
-    .home-report-heading b { color:#1b3659; font-size:19px; margin:7px 0 4px; }
-    .home-report-heading span { color:#94a0b0; font-size:9px; }
-    .home-report-progress-title { display:flex; justify-content:space-between; color:#76869b; font-size:9px; font-weight:700; padding:0 0 9px; }
-    .home-report-progress-title span:last-child { color:#299477; }
-    .home-report-row { display:flex; align-items:center; gap:11px; border:1px solid #edf1f5; padding:10px 11px; border-radius:11px; margin-top:8px; background:#fff; }
-    .home-report-icon { width:31px; height:31px; border-radius:9px; display:grid; place-items:center; font-size:11px; font-weight:800; }
-    .icon-blue { background:#eaf2fc; color:#3973b2; }.icon-violet { background:#f0edfc; color:#7162b4; }.icon-amber { background:#fff5e5; color:#ba8736; }
-    .home-report-row b,.home-report-row small { display:block; }
-    .home-report-row b { color:#3b506d; font-size:10px; }
-    .home-report-row small { margin-top:3px; color:#9aa6b5; font-size:8px; }
-    .home-report-row i { margin-left:auto; font-style:normal; color:#299477; font-size:14px; font-weight:800; }
-    .home-report-bottom { margin-top:17px; padding:13px 14px; border-radius:12px; background:linear-gradient(110deg,#f1f6fc,#eef7f8); display:flex; justify-content:space-between; align-items:center; }
-    .home-report-bottom small,.home-report-bottom b { display:block; }
-    .home-report-bottom small { color:#8a9bb0; font-size:8px; letter-spacing:.12em; }
-    .home-report-bottom b { margin-top:4px; color:#3c5c7f; font-size:10px; }
-    .home-report-seal { width:29px; height:29px; border-radius:50%; display:grid; place-items:center; background:#d9f1e9; color:#218365; font-weight:900; }
-    .home-floating-note { position:absolute; z-index:2; right:-3px; bottom:35px; display:flex; align-items:center; gap:10px; padding:12px 15px; border:1px solid #e6edf4; border-radius:13px; background:rgba(255,255,255,.96); box-shadow:0 12px 30px rgba(32,66,108,.12); }
-    .home-floating-note>span { display:grid; place-items:center; width:31px; height:31px; border-radius:9px; background:#fff5df; color:#c08c33; }
-    .home-floating-note b,.home-floating-note small { display:block; }
-    .home-floating-note b { color:#3b5270; font-size:10px; }
-    .home-floating-note small { margin-top:3px; color:#94a2b2; font-size:8px; }
-    .home-feature-strip { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; border-top:1px solid rgba(35,70,116,.12); border-bottom:1px solid rgba(35,70,116,.12); padding:20px 0; }
-    .home-feature { display:flex; align-items:center; gap:12px; padding:8px 15px; }
-    .home-feature-symbol { width:39px; height:39px; flex:0 0 39px; display:grid; place-items:center; border-radius:12px; font-size:17px; }
-    .feature-one { background:#e5effb; color:#3b70ae; }.feature-two { background:#e8f5f0; color:#328b70; }.feature-three { background:#fff3e1; color:#b88739; }
-    .home-feature b,.home-feature small { display:block; }
-    .home-feature b { color:#39516e; font-size:11px; }
-    .home-feature small { color:#8292a6; font-size:9px; margin-top:4px; }
-    .home-footer { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:20px 0 24px; color:#8392a5; font-size:9px; }
-    .home-footer>span:first-child { color:#4a6482; font-weight:800; }
-    .home-footer-divider { color:#b1bdcb; }
-    .home-footer-copy { margin-left:auto; letter-spacing:.07em; text-transform:uppercase; }
-    @media (max-width: 850px) {
-      .home-shell { width:min(100% - 40px, 620px); }
-      .home-hero-grid { grid-template-columns:1fr; gap:28px; padding:48px 0 35px; }
-      .home-visual { min-height:355px; }
-      .home-feature-strip { grid-template-columns:1fr; gap:3px; }
-      .home-feature { padding:8px 2px; }
-      .home-floating-note { right:0; bottom:15px; }
-    }
-    @media (max-width: 520px) {
-      .home-shell { width:calc(100% - 30px); }
-      .home-topbar { padding:18px 0; }
-      .home-brand-mark { width:42px; height:42px; }
-      .home-brand-title { font-size:12px; }
-      .home-brand-subtitle { font-size:10px; }
-      .home-topbar-tag { font-size:0; padding:10px; }
-      .home-topbar-tag .home-status-dot { margin:0; }
-      .home-hero-grid { padding:39px 0 28px; }
-      .home-copy h1 { font-size:39px; }
-      .home-description { font-size:13px; }
-      .home-meta-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-      .home-meta-pill { padding:9px; gap:7px; }
-      .home-meta-pill strong { font-size:10px; }
-      .home-visual { min-height:340px; }
-      .home-visual-glow { width:290px; height:290px; }
-      .home-report-card { padding:17px; width:100%; }
-      .home-floating-note { right:-2px; bottom:4px; }
-      .home-footer { gap:6px; line-height:1.5; }
-      .home-footer-copy { width:100%; margin-left:0; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .home-start-button { transition:none; }
-    }
 
   </style>
 </head>
@@ -484,70 +363,8 @@
     </div>
   </div>
 
-  <!-- HOMEPAGE / HALAMAN PEMBUKA -->
-  <section id="homepage-screen" class="no-print" aria-labelledby="homepage-title">
-    <div class="home-bg-orb home-orb-one" aria-hidden="true"></div>
-    <div class="home-bg-orb home-orb-two" aria-hidden="true"></div>
-    <div class="home-shell">
-      <header class="home-topbar">
-        <div class="home-brand">
-          <div class="home-brand-mark" aria-hidden="true"><span>76</span></div>
-          <div>
-            <div class="home-brand-title">E-RAPOR DIGITAL</div>
-            <div class="home-brand-subtitle" id="homepage-school-name">SD Negeri 76 Manado</div>
-          </div>
-        </div>
-        <div class="home-topbar-tag"><span class="home-status-dot"></span> Portal Akademik Sekolah</div>
-      </header>
-
-      <div class="home-hero-grid">
-        <div class="home-copy">
-          <div class="home-eyebrow"><span class="home-eyebrow-line"></span> SISTEM INFORMASI HASIL BELAJAR</div>
-          <h1 id="homepage-title">Selamat Datang di<br><span>E-Rapor Digital</span></h1>
-          <p class="home-description">Platform pengelolaan hasil belajar peserta didik yang terintegrasi untuk membantu proses penilaian, pemantauan perkembangan, dan penyusunan rapor secara lebih mudah.</p>
-          <div class="home-meta-row">
-            <div class="home-meta-pill"><span class="home-meta-icon">▦</span><span><small>Tahun Pelajaran</small><strong id="homepage-year">2026 / 2027</strong></span></div>
-            <div class="home-meta-pill"><span class="home-meta-icon">◎</span><span><small>Kelas / Fase</small><strong id="homepage-class-info">V ( Lima ) / Fase: C</strong></span></div>
-          </div>
-          <button id="enter-app-btn" class="home-start-button" type="button">
-            <span>Mulai Menggunakan Aplikasi</span>
-            <span class="home-start-arrow" aria-hidden="true">→</span>
-          </button>
-          <div class="home-helper"><span class="home-helper-check">✓</span> Klik tombol Mulai untuk masuk ke aplikasi E-Rapor.</div>
-        </div>
-
-        <div class="home-visual" aria-label="Ilustrasi ringkasan aplikasi E-Rapor">
-          <div class="home-visual-glow" aria-hidden="true"></div>
-          <div class="home-report-card">
-            <div class="home-report-topline"><span class="home-report-mini-logo">76</span><span><b>RAPOR DIGITAL</b><small>Ringkasan Hasil Belajar</small></span><span class="home-report-menu">•••</span></div>
-            <div class="home-report-heading"><small>SEMESTER I</small><b>Perkembangan Belajar</b><span>Tahun Pelajaran <span id="homepage-year-card">2026 / 2027</span></span></div>
-            <div class="home-report-progress-title"><span>Komponen Penilaian</span><span>Terintegrasi</span></div>
-            <div class="home-report-row"><span class="home-report-icon icon-blue">S</span><span><b>Sumatif</b><small>Penilaian pembelajaran</small></span><i>✓</i></div>
-            <div class="home-report-row"><span class="home-report-icon icon-violet">P</span><span><b>Nilai Praktik</b><small>Keterampilan peserta didik</small></span><i>✓</i></div>
-            <div class="home-report-row"><span class="home-report-icon icon-amber">A</span><span><b>Analisis SAS</b><small>Rekapitulasi hasil asesmen</small></span><i>✓</i></div>
-            <div class="home-report-bottom"><div><small>DATA AKADEMIK</small><b>Terpadu dalam satu aplikasi</b></div><div class="home-report-seal">✓</div></div>
-          </div>
-          <div class="home-floating-note"><span>✦</span><div><b>Lebih terorganisasi</b><small>Kelola hasil belajar dengan mudah</small></div></div>
-        </div>
-      </div>
-
-      <div class="home-feature-strip">
-        <div class="home-feature"><span class="home-feature-symbol feature-one">▤</span><div><b>Data Peserta Didik</b><small>Kelola identitas dan biodata siswa</small></div></div>
-        <div class="home-feature"><span class="home-feature-symbol feature-two">◎</span><div><b>Penilaian Terintegrasi</b><small>Sumatif, praktik, dan analisis SAS</small></div></div>
-        <div class="home-feature"><span class="home-feature-symbol feature-three">▧</span><div><b>Rapor dan Rekapitulasi</b><small>Siapkan laporan hasil belajar</small></div></div>
-      </div>
-
-      <footer class="home-footer">
-        <span>SD Negeri 76 Manado</span>
-        <span class="home-footer-divider">•</span>
-        <span>Dinas Pendidikan dan Kebudayaan Kota Manado</span>
-        <span class="home-footer-copy">E-Rapor Digital</span>
-      </footer>
-    </div>
-  </section>
-
   <!-- Main Layout Wrapper -->
-  <div id="main-wrapper" class="min-h-screen flex flex-col lg:flex-row" style="display:none" aria-hidden="true">
+  <div id="main-wrapper" class="min-h-screen flex flex-col lg:flex-row">
 
     <!-- Mobile Top Header -->
     <header class="no-print lg:hidden bg-slate-900 text-white px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-md">
@@ -2346,41 +2163,33 @@
           return `${nickname} mengikuti pembelajaran dengan baik.`;
         }
 
+        // Predikat Capaian Kompetensi harus selaras dengan Nilai Akhir pada kolom rapor.
+        // Nilai TP tetap dipakai untuk memilih capaian yang ditampilkan, bukan untuk
+        // memberi predikat yang bertentangan dengan Nilai Akhir mata pelajaran.
+        const rataNilaiTP = activeItems.reduce((sum, item) => sum + item.score, 0) / activeItems.length;
+        const nilaiAcuan = nilaiAkhir !== null && nilaiAkhir !== undefined && Number.isFinite(Number(nilaiAkhir))
+          ? Number(nilaiAkhir)
+          : rataNilaiTP;
+        const predikat = this.getPredikat(nilaiAcuan, kktp);
+        const frasaPredikat = {
+          A: stg.phraseA,
+          B: stg.phraseB,
+          C: stg.phraseC,
+          D: stg.phraseD
+        }[predikat] || stg.phraseD;
+
         const sorted = [...activeItems].sort((a, b) => b.score - a.score);
         const highest = sorted[0];
         const lowest = sorted[sorted.length - 1];
 
-        // Predikat dinilai untuk setiap capaian, bukan disamakan dengan predikat nilai akhir mapel.
-        const getPhrase = (score) => {
-          const predikat = this.getPredikat(score, kktp);
-          if (predikat === 'A') return { predikat, phrase: stg.phraseA };
-          if (predikat === 'B') return { predikat, phrase: stg.phraseB };
-          if (predikat === 'C') return { predikat, phrase: stg.phraseC };
-          return { predikat: 'D', phrase: stg.phraseD };
-        };
-
-        const high = getPhrase(highest.score);
         if (activeItems.length === 1 || highest.index === lowest.index) {
-          return `${nickname} ${high.phrase} ${highest.text}.`;
+          return `${nickname} ${frasaPredikat} ${highest.text}.`;
         }
 
-        const low = getPhrase(lowest.score);
-
-        // Dua capaian dengan predikat yang sama (A, B, C, maupun D) digabung dalam satu kalimat.
-        // Frasa predikat cukup disebut sekali agar deskripsi lebih ringkas dan alami.
-        if (high.predikat === low.predikat) {
-          const uraianPertama = highest.text.replace(/\bserta\b(?![\s\S]*\bserta\b)/i, 'dan');
-          return `${nickname} ${high.phrase} ${uraianPertama}, serta ${lowest.text}.`;
-        }
-
-        // Jika capaian pertama sudah tuntas dan capaian kedua D, gunakan kontras yang wajar.
-        if (low.predikat === 'D') {
-          return `${nickname} ${high.phrase} ${highest.text}. Namun demikian, ia masih perlu bimbingan dalam ${lowest.text}.`;
-        }
-
-        // Jika kedua capaian sama-sama tuntas tetapi predikatnya berbeda, gunakan kalimat
-        // lanjutan dengan kata ganti agar nama tidak berulang dan tanpa "Sementara itu".
-        return `${nickname} ${high.phrase} ${highest.text}. Pada aspek lainnya, ia ${low.phrase} ${lowest.text}.`;
+        // Dua capaian digabung dalam satu kalimat dan memakai satu predikat
+        // yang sama berdasarkan Nilai Akhir mata pelajaran.
+        const uraianPertama = highest.text.replace(/\bserta\b(?![\s\S]*\bserta\b)/i, 'dan');
+        return `${nickname} ${frasaPredikat} ${uraianPertama}, serta ${lowest.text}.`;
       },
 
       calcSubjectResult(studentId, subjectId) {
@@ -4620,9 +4429,12 @@
           <!-- ==================== HALAMAN 2: B. EKSTRAKURIKULER, C. KETIDAKHADIRAN, D. CATATAN & TTD ==================== -->
           <div class="f4-page">
             <!-- Header Ringkas Halaman 2 -->
-            <div class="raport-font-header-halaman-2" style="border-bottom: 1.5px solid #000; padding-bottom: 6px; margin-bottom: 14px; display: flex; justify-content: space-between; font-size: 12px;">
-              <div><strong>Nama:</strong> ${this.escapeHtml(st.nama)} (NISN: ${this.escapeHtml(st.nisn)})</div>
-              <div><strong>Kelas:</strong> ${this.escapeHtml(sch.kelasFase)} • <strong>Semester:</strong> ${this.escapeHtml(sch.semester)}</div>
+            <div class="raport-font-header-halaman-2" style="border-bottom: 1.5px solid #000; padding-bottom: 6px; margin-bottom: 14px; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; font-size: 12px;">
+              <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0;">
+                <div><strong>Nama:</strong> ${this.escapeHtml(st.nama)}</div>
+                <div><strong>NISN:</strong> ${this.escapeHtml(st.nisn)}</div>
+              </div>
+              <div style="text-align: right; flex: 0 0 auto;"><strong>Kelas:</strong> ${this.escapeHtml(sch.kelasFase)} • <strong>Semester:</strong> ${this.escapeHtml(sch.semester)}</div>
             </div>
 
             <!-- B. EKSTRAKURIKULER -->
@@ -4821,40 +4633,10 @@
       }
     })();
 
-    // Bootstrap Application on Window Load
+    // Bootstrap aplikasi langsung saat halaman dibuka.
     window.addEventListener('DOMContentLoaded', () => {
       AppState.init();
       AppUI.init();
-
-      // Isi identitas homepage menggunakan data sekolah yang sudah tersimpan pada aplikasi.
-      const schoolInfo = AppState.data.school || {};
-      const homeSchool = document.getElementById('homepage-school-name');
-      const homeYear = document.getElementById('homepage-year');
-      const homeYearCard = document.getElementById('homepage-year-card');
-      const homeClass = document.getElementById('homepage-class-info');
-      if (homeSchool) homeSchool.textContent = schoolInfo.namaSekolah || 'Sekolah Dasar';
-      if (homeYear) homeYear.textContent = schoolInfo.tahunPelajaran || '-';
-      if (homeYearCard) homeYearCard.textContent = schoolInfo.tahunPelajaran || '-';
-      if (homeClass) homeClass.textContent = schoolInfo.kelasFase || '-';
-
-      // Halaman pembuka selalu tampil pada akses/reload baru; aplikasi masuk setelah tombol Mulai ditekan.
-      const startButton = document.getElementById('enter-app-btn');
-      if (startButton) {
-        startButton.addEventListener('click', () => {
-          const homepage = document.getElementById('homepage-screen');
-          const appShell = document.getElementById('main-wrapper');
-          if (homepage) {
-            homepage.hidden = true;
-            homepage.setAttribute('aria-hidden', 'true');
-          }
-          if (appShell) {
-            appShell.style.display = '';
-            appShell.removeAttribute('aria-hidden');
-          }
-          window.scrollTo(0, 0);
-          document.getElementById('main-content')?.focus({ preventScroll: true });
-        });
-      }
     });
   </script>
 </body>
