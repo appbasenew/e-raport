@@ -149,6 +149,32 @@
     .raport-font-settings summary { cursor: pointer; user-select: none; }
     .raport-font-settings input { width: 76px; }
 
+    /* Pilihan Catatan Wali Kelas langsung tersorot ketika dicentang. */
+    .teacher-note-choice:has(input:checked) {
+      border-color: #60a5fa !important;
+      background: #eff6ff !important;
+      color: #1e40af !important;
+    }
+    .teacher-note-choice input { accent-color: #2563eb; }
+
+    /* Lebihkan ruang untuk nama siswa; tiga kotak absensi dibuat lebih ringkas. */
+    .absensi-fields-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.75rem;
+    }
+    .absensi-fields-grid > label { min-width: 0; }
+    .absensi-fields-grid select,
+    .absensi-fields-grid input { width: 100%; min-width: 0; box-sizing: border-box; }
+    @media (min-width: 640px) {
+      .absensi-fields-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1024px) {
+      .absensi-fields-grid {
+        grid-template-columns: minmax(0, 3fr) repeat(3, minmax(0, 1fr));
+      }
+    }
+
     /* Kop rapor: logo mengikuti tinggi seluruh blok teks, bukan ukuran tetap. */
     #raport-paper-container .raport-kop-header {
       display: flex;
@@ -829,39 +855,18 @@
       </section>
 
       <!-- ===================================================================== -->
-      <!-- TAB 8: ABSENSI & CATATAN WALI KELAS                                  -->
-      <!-- ===================================================================== -->
+      <!-- TAB 8: ABSENSI & CATATAN WALI KELAS -->
       <section id="tab-absensi" class="tab-section hidden space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Absensi & Catatan Wali Kelas</h2>
-            <p class="text-sm text-slate-500 mt-0.5">Catatan otomatis merangkum hasil Nilai Mapel, keaktifan ekstrakurikuler, dan kehadiran. Catatan tambahan dapat diedit dan akan dicetak pada rapor.</p>
+            <p class="text-sm text-slate-500 mt-0.5">Pilih peserta didik, isi kehadiran, lalu pilih satu atau beberapa catatan untuk rapor.</p>
           </div>
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 text-emerald-700 px-3 py-1.5 text-xs font-semibold">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Tersimpan otomatis
+          </span>
         </div>
-
-        <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3 text-xs text-indigo-800 flex gap-2 items-start">
-          <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5"></i>
-          <span>Catatan otomatis dihitung ulang berdasarkan data terbaru. Kolom <strong>Catatan Tambahan / Penyesuaian</strong> digunakan untuk menambahkan atau menyesuaikan pesan Wali Kelas; isinya digabungkan dengan catatan otomatis pada Cetak Raport.</span>
-        </div>
-
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
-          <div class="table-sticky-container">
-            <table class="w-full text-xs text-left border-collapse min-w-[1180px]">
-              <thead class="bg-slate-800 text-white sticky top-0 z-20">
-                <tr>
-                  <th class="py-3 px-3 text-center sticky-col-1 bg-slate-800 w-11">No</th>
-                  <th class="py-3 px-3 sticky-col-2 bg-slate-800 min-w-[190px]">Nama Siswa</th>
-                  <th class="py-3 px-2 text-center w-20 bg-amber-900/40">Sakit</th>
-                  <th class="py-3 px-2 text-center w-20 bg-amber-900/40">Izin</th>
-                  <th class="py-3 px-2 text-center w-20 bg-rose-900/50">Alpa</th>
-                  <th class="py-3 px-3 min-w-[420px]">Catatan Otomatis (berdasarkan data)</th>
-                  <th class="py-3 px-3 min-w-[300px]">Catatan Tambahan / Penyesuaian</th>
-                </tr>
-              </thead>
-              <tbody id="absensi-tbody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </div>
+        <div id="absensi-workspace"></div>
       </section>
 
       <!-- TAB 8: LEGER NILAI                                                    -->
@@ -1923,6 +1928,7 @@
           alpha: 0,
           catatan: '',
           catatanLegacyTemplate: personalNotes[idx],
+          catatanPilihan: [],
           catatanTambahan: ''
         };
       });
@@ -1958,6 +1964,7 @@
         activeAnalisisMapel: 'BINDO',
         activeNilaiMapel: 'PABP',
         printStudentId: 'S01',
+        absensiStudentId: 'S01',
         showItemConfig: true
       },
 
@@ -2015,6 +2022,9 @@
         if (this.data.students.length > 0 && !this.data.students.find(s => s.id === this.ui.printStudentId)) {
           this.ui.printStudentId = this.data.students[0].id;
         }
+        if (this.data.students.length > 0 && !this.data.students.find(s => s.id === this.ui.absensiStudentId)) {
+          this.ui.absensiStudentId = this.data.students[0].id;
+        }
       },
 
       migrateTeacherNotes(legacySeedExtras = {}) {
@@ -2031,6 +2041,9 @@
           ext.izin = Math.max(0, Number(ext.izin) || 0);
           ext.alpha = Math.max(0, Number(ext.alpha) || 0);
           ext.ekskulValues = ext.ekskulValues || {};
+          ext.catatanPilihan = Array.isArray(ext.catatanPilihan)
+            ? [...new Set(ext.catatanPilihan.map(String).filter(id => /^[1-9]$|^10$|^11$/.test(id)))]
+            : [];
           delete ext.catatan;
           delete ext.catatanLegacyTemplate;
         });
@@ -2382,6 +2395,19 @@
      * ============================================================================
      */
     const AppUI = {
+      teacherNoteOptions: [
+        { id: '1', text: 'Teruslah menjadi pribadi yang rajin, disiplin, santun, dan bertanggung jawab.' },
+        { id: '2', text: 'Tingkatkan semangat belajar dan jangan pernah berhenti memperbaiki diri.' },
+        { id: '3', text: 'Pertahankan prestasi dan sikap positif yang telah ditunjukkan selama semester ini.' },
+        { id: '4', text: 'Tingkatkan konsentrasi dan keaktifan agar hasil belajar semakin optimal.' },
+        { id: '5', text: 'Teruslah berusaha, karena setiap kemajuan kecil merupakan langkah menuju keberhasilan.' },
+        { id: '6', text: 'Jadilah anak yang tidak hanya cerdas dalam pelajaran, tetapi juga baik dalam sikap dan perilaku.' },
+        { id: '7', text: 'Perbaiki kebiasaan belajar dan tingkatkan tanggung jawab pada semester berikutnya.' },
+        { id: '8', text: 'Percayalah pada kemampuan diri sendiri dan jangan takut menghadapi tantangan.' },
+        { id: '9', text: 'Terus kembangkan potensi dan bakat melalui kegiatan belajar yang positif.' },
+        { id: '10', text: 'Jadikan semester berikutnya sebagai kesempatan untuk tumbuh menjadi pribadi yang lebih baik.' },
+        { id: '11', text: 'Perlu meningkatkan kebiasaan belajar di rumah serta lebih aktif mengikuti pembelajaran di kelas.' }
+      ],
       raportFontDefaults: {
         'kop-instansi': 15,
         'kop-sekolah': 23,
@@ -3058,6 +3084,7 @@
           sakit: 0,
           izin: 0,
           alpha: 0,
+          catatanPilihan: [],
           catatanTambahan: ''
         };
 
@@ -3303,7 +3330,7 @@
             const st={id,nis:o.nis||'',nisn:o.nisn||'',nama:o.nama,kelas:o.kelas||'5A',jk:(o.jk||'L').toUpperCase()==='P'?'P':'L',tempatLahir:o.tempatLahir||'',tanggalLahir:o.tanggalLahir||'',agama:o.agama||'',namaAyah:o.namaAyah||'',namaIbu:o.namaIbu||'',pekerjaanOrtu:o.pekerjaanOrtu||'',alamat:o.alamat||''};
             AppState.data.students.push(st); AppState.data.scores[id]={};
             SUBJECT_META.forEach(m=>{AppState.data.scores[id][m.id]={praktek:Array(m.aspekPraktek.length).fill(0),tp:[0,0,0,0,0,0],sas:0,manualDesc:''}; const a=AppState.data.analysisSAS[m.id];if(a){a.studentScores[id]=Array((a.items||[]).length).fill(0);}});
-            AppState.data.extras[id]={pramuka:'-',kolintang:'-',tari:'-',maengket:'-',ekskulValues:Object.fromEntries((AppState.data.ekskulItems||[]).map(item=>[item.id,'-'])),sakit:0,izin:0,alpha:0,catatanTambahan:''}; added++;
+            AppState.data.extras[id]={pramuka:'-',kolintang:'-',tari:'-',maengket:'-',ekskulValues:Object.fromEntries((AppState.data.ekskulItems||[]).map(item=>[item.id,'-'])),sakit:0,izin:0,alpha:0,catatanPilihan:[],catatanTambahan:''}; added++;
           });
           AppState.save(true); this.renderSiswa(); this.showToast(`${added} siswa ditambahkan; ${skipped} data duplikat dilewati.`);
         } catch(err){ this.showToast(err.message||'Gagal membaca file CSV.','error'); }
@@ -4175,36 +4202,159 @@
 
       getTeacherNoteText(studentId) {
         const ext = AppState.data.extras[studentId] || {};
-        const automatic = this.generateTeacherNote(studentId);
-        // Gabungkan catatan manual menjadi satu paragraf, tanpa mengulang nama siswa.
+        const selected = new Set((Array.isArray(ext.catatanPilihan) ? ext.catatanPilihan : []).map(String));
+        const pilihan = this.teacherNoteOptions
+          .filter(option => selected.has(option.id))
+          .map(option => option.text);
         const tambahan = String(ext.catatanTambahan || '').replace(/\s+/g, ' ').trim();
-        return [automatic, tambahan].filter(Boolean).join(' ').trim();
+        return [...pilihan, tambahan].filter(Boolean).join(' ').trim();
+      },
+
+      selectAbsensiStudent(studentId) {
+        if (!AppState.data.students.some(st => st.id === studentId)) return;
+        AppState.ui.absensiStudentId = studentId;
+        this.renderAbsensi();
+      },
+
+      updateTeacherNoteSelection(studentId, optionId, checked) {
+        const student = AppState.data.students.find(st => st.id === studentId);
+        if (!student) return;
+        const ext = AppState.data.extras[studentId] || (AppState.data.extras[studentId] = {});
+        const validIds = this.teacherNoteOptions.map(option => option.id);
+        const current = Array.isArray(ext.catatanPilihan) ? ext.catatanPilihan.map(String) : [];
+        const selected = new Set(current.filter(id => validIds.includes(id)));
+        if (checked && validIds.includes(String(optionId))) selected.add(String(optionId));
+        else selected.delete(String(optionId));
+        ext.catatanPilihan = this.teacherNoteOptions.filter(option => selected.has(option.id)).map(option => option.id);
+        AppState.save(false);
+        this.refreshTeacherNotePreview(studentId);
+      },
+
+      refreshTeacherNotePreview(studentId) {
+        const ext = AppState.data.extras[studentId] || {};
+        const count = (Array.isArray(ext.catatanPilihan) ? ext.catatanPilihan : []).length;
+        const countEl = document.getElementById('teacher-note-count');
+        const previewEl = document.getElementById('teacher-note-preview');
+        if (countEl) countEl.textContent = `${count} catatan dipilih`;
+        if (previewEl) {
+          const preview = this.getTeacherNoteText(studentId);
+          previewEl.textContent = preview || 'Pratinjau catatan akan muncul di sini setelah Anda memilih catatan.';
+          previewEl.classList.toggle('text-slate-400', !preview);
+          previewEl.classList.toggle('italic', !preview);
+        }
+      },
+
+      clearTeacherNoteSelection(studentId) {
+        const ext = AppState.data.extras[studentId] || (AppState.data.extras[studentId] = {});
+        ext.catatanPilihan = [];
+        AppState.save(true);
+        this.renderAbsensi();
+        this.showToast('Pilihan catatan dihapus. Catatan tambahan tetap tersimpan.');
+      },
+
+      saveTeacherNoteSelection(studentId) {
+        AppState.save(true);
+        this.refreshTeacherNotePreview(studentId);
+        this.showToast('Catatan Wali Kelas berhasil disimpan.');
       },
 
       renderAbsensi() {
-        const tbody = document.getElementById('absensi-tbody');
-        if (!tbody) return;
-        tbody.innerHTML = AppState.data.students.map((st, idx) => {
-          const ext = AppState.data.extras[st.id] || (AppState.data.extras[st.id] = { sakit: 0, izin: 0, alpha: 0, ekskulValues: {}, catatanTambahan: '' });
-          const note = this.generateTeacherNote(st.id);
-          return `<tr class="align-top hover:bg-slate-50/70">
-            <td class="py-3 px-3 text-center font-semibold text-slate-500 sticky-col-1 bg-white">${idx + 1}</td>
-            <td class="py-3 px-3 font-semibold text-slate-800 sticky-col-2 bg-white">${this.escapeHtml(st.nama)}</td>
-            <td class="py-2 px-1.5 text-center"><input type="number" min="0" max="99" value="${Number(ext.sakit) || 0}" aria-label="Sakit ${this.escapeHtml(st.nama)}" onchange="AppUI.updateExtraField('${st.id}','sakit',Number(this.value)||0)" class="w-14 px-1.5 py-1.5 text-center font-bold bg-amber-50 border border-amber-200 rounded-lg" /></td>
-            <td class="py-2 px-1.5 text-center"><input type="number" min="0" max="99" value="${Number(ext.izin) || 0}" aria-label="Izin ${this.escapeHtml(st.nama)}" onchange="AppUI.updateExtraField('${st.id}','izin',Number(this.value)||0)" class="w-14 px-1.5 py-1.5 text-center font-bold bg-amber-50 border border-amber-200 rounded-lg" /></td>
-            <td class="py-2 px-1.5 text-center"><input type="number" min="0" max="99" value="${Number(ext.alpha) || 0}" aria-label="Alpa ${this.escapeHtml(st.nama)}" onchange="AppUI.updateExtraField('${st.id}','alpha',Number(this.value)||0)" class="w-14 px-1.5 py-1.5 text-center font-bold bg-rose-50 border border-rose-200 rounded-lg" /></td>
-            <td class="py-3 px-3 min-w-[420px]"><div class="rounded-lg bg-slate-50 border border-slate-200 p-3 text-xs leading-relaxed text-slate-700 text-justify">${this.escapeHtml(note)}</div></td>
-            <td class="py-2 px-3 min-w-[300px]"><textarea rows="4" oninput="AppUI.updateTeacherNoteAddition('${st.id}',this.value)" placeholder="Tambahkan atau sesuaikan catatan Wali Kelas untuk peserta didik ini..." class="w-full min-w-[270px] px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs leading-relaxed text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">${this.escapeHtml(ext.catatanTambahan || '')}</textarea>
-              <div class="text-[10px] text-slate-400 mt-1">Catatan tambahan digabungkan setelah catatan otomatis pada rapor.</div></td>
-          </tr>`;
+        const workspace = document.getElementById('absensi-workspace');
+        if (!workspace) return;
+        const students = AppState.data.students || [];
+        if (!students.length) {
+          workspace.innerHTML = '<div class="bg-white rounded-2xl border border-slate-200 p-6 text-sm text-slate-500">Belum ada data peserta didik.</div>';
+          return;
+        }
+
+        const currentId = students.some(st => st.id === AppState.ui.absensiStudentId)
+          ? AppState.ui.absensiStudentId
+          : students[0].id;
+        AppState.ui.absensiStudentId = currentId;
+        const student = students.find(st => st.id === currentId);
+        const ext = AppState.data.extras[currentId] || (AppState.data.extras[currentId] = {
+          sakit: 0, izin: 0, alpha: 0, ekskulValues: {}, catatanPilihan: [], catatanTambahan: ''
+        });
+        ext.catatanPilihan = Array.isArray(ext.catatanPilihan) ? ext.catatanPilihan.map(String) : [];
+        const selected = new Set(ext.catatanPilihan);
+        const selectedCount = this.teacherNoteOptions.filter(option => selected.has(option.id)).length;
+
+        const studentOptions = students.map((st, index) =>
+          `<option value="${this.escapeHtml(st.id)}" ${st.id === currentId ? 'selected' : ''}>${index + 1}. ${this.escapeHtml(st.nama)}</option>`
+        ).join('');
+
+        const choices = this.teacherNoteOptions.map(option => {
+          const checked = selected.has(option.id);
+          return `<label class="teacher-note-choice flex items-start gap-2.5 rounded-xl border px-3 py-3 text-sm leading-snug cursor-pointer transition ${checked ? 'border-blue-400 bg-blue-50 text-blue-900' : 'border-slate-200 bg-white text-slate-700 hover:border-blue-300 hover:bg-slate-50'}">
+            <input type="checkbox" value="${option.id}" ${checked ? 'checked' : ''} onchange="AppUI.updateTeacherNoteSelection('${this.escapeHtml(currentId)}','${option.id}',this.checked)" class="mt-0.5 h-4 w-4 shrink-0 accent-blue-600" />
+            <span>${this.escapeHtml(option.text)}</span>
+          </label>`;
         }).join('');
+
+        workspace.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mb-4">
+            <div class="px-5 py-4 border-b border-slate-100">
+              <div class="font-bold text-slate-900">Data Peserta Didik</div>
+              <p class="text-xs text-slate-500 mt-0.5">Pilih peserta didik untuk mengisi absensi dan catatan wali kelas.</p>
+            </div>
+            <div class="p-5 absensi-fields-grid">
+              <label class="text-xs font-semibold text-slate-600 flex flex-col gap-1">Nama Peserta Didik
+                <select onchange="AppUI.selectAbsensiStudent(this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">${studentOptions}</select>
+              </label>
+              <label class="text-xs font-semibold text-slate-600 flex flex-col gap-1">Sakit
+                <input type="number" min="0" max="99" value="${Number(ext.sakit) || 0}" aria-label="Sakit ${this.escapeHtml(student.nama)}" onchange="AppUI.updateExtraField('${this.escapeHtml(currentId)}','sakit',Number(this.value)||0)" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </label>
+              <label class="text-xs font-semibold text-slate-600 flex flex-col gap-1">Izin
+                <input type="number" min="0" max="99" value="${Number(ext.izin) || 0}" aria-label="Izin ${this.escapeHtml(student.nama)}" onchange="AppUI.updateExtraField('${this.escapeHtml(currentId)}','izin',Number(this.value)||0)" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </label>
+              <label class="text-xs font-semibold text-slate-600 flex flex-col gap-1">Alpa
+                <input type="number" min="0" max="99" value="${Number(ext.alpha) || 0}" aria-label="Alpa ${this.escapeHtml(student.nama)}" onchange="AppUI.updateExtraField('${this.escapeHtml(currentId)}','alpha',Number(this.value)||0)" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </label>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="font-bold text-slate-900">Pilih Catatan Wali Kelas</div>
+                <p class="text-xs text-slate-500 mt-0.5">Pilih satu atau beberapa catatan. Nomor pilihan tidak ditampilkan.</p>
+              </div>
+              <span id="teacher-note-count" class="rounded-full bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700">${selectedCount} catatan dipilih</span>
+            </div>
+
+            <div class="p-5">
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${choices}</div>
+                <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 min-h-[240px]">
+                  <div class="text-[11px] font-bold tracking-wide text-slate-600 mb-3">PRATINJAU CATATAN PADA RAPOR</div>
+                  <div id="teacher-note-preview" class="text-sm leading-relaxed text-slate-700 text-justify whitespace-pre-wrap">${this.escapeHtml(this.getTeacherNoteText(currentId) || 'Pratinjau catatan akan muncul di sini setelah Anda memilih catatan.')}</div>
+                  <p class="text-[11px] text-slate-400 mt-4">Pilihan digabung menjadi satu paragraf sesuai urutan daftar. Catatan tambahan akan ditambahkan setelahnya.</p>
+                </div>
+              </div>
+
+              <div class="mt-5">
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Catatan Tambahan (Opsional)
+                  <textarea rows="3" oninput="AppUI.updateTeacherNoteAddition('${this.escapeHtml(currentId)}',this.value)" placeholder="Tambahkan catatan khusus dari wali kelas jika diperlukan..." class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm leading-relaxed text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">${this.escapeHtml(ext.catatanTambahan || '')}</textarea>
+                </label>
+                <p class="text-[11px] text-slate-400 mt-1.5">Catatan tambahan digabungkan setelah catatan pilihan dan ikut dicetak pada rapor.</p>
+              </div>
+
+              <div class="mt-5 flex flex-wrap items-center justify-end gap-2">
+                <button type="button" onclick="AppUI.clearTeacherNoteSelection('${this.escapeHtml(currentId)}')" class="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Hapus Pilihan</button>
+                <button type="button" onclick="AppUI.saveTeacherNoteSelection('${this.escapeHtml(currentId)}')" class="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">Simpan Catatan</button>
+              </div>
+            </div>
+          </div>
+        `;
       },
 
       updateTeacherNoteAddition(studentId, value) {
         if (!AppState.data.extras[studentId]) AppState.data.extras[studentId] = {};
         AppState.data.extras[studentId].catatanTambahan = String(value || '');
-        AppState.save(true);
+        AppState.save(false);
+        this.refreshTeacherNotePreview(studentId);
       },
+
 
       addEkskulItem() {
         const input = document.getElementById('new-ekskul-name');
