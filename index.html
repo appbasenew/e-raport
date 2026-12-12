@@ -2146,50 +2146,153 @@
         return 'D';
       },
 
-      generateAutoDescription(student, subjectId, tpValues, kktp, nilaiAkhir = null) {
-        const cfg = AppState.data.tpConfig[subjectId];
-        const stg = AppState.data.settings;
-        const activeCount = cfg.activeCount;
-        const nickname = this.getNickname(student.nama);
-
-        const activeItems = [];
-        for (let i = 0; i < activeCount; i++) {
-          const score = Number(tpValues[i]) || 0;
-          const text = (cfg.tps[i] || `tujuan pembelajaran ${i + 1}`).trim();
-          if (text) activeItems.push({ index: i, score, text });
-        }
-
-        if (activeItems.length === 0) {
+      composeSumatifDescription(nickname, activeItems) {
+        if (!activeItems || !activeItems.length) {
           return `${nickname} mengikuti pembelajaran dengan baik.`;
         }
+        const settings = AppState.data.settings || {};
+        const frasa = {
+          A: String(settings.phraseA || 'sangat baik dalam').trim(),
+          B: String(settings.phraseB || 'baik dalam').trim(),
+          C: String(settings.phraseC || 'cukup menguasai materi tentang').trim(),
+          D: String(settings.phraseD || 'masih perlu bimbingan dalam').trim()
+        };
+        const urutan = ['A', 'B', 'C', 'D'];
+        const kelompok = Object.fromEntries(urutan.map(predikat => [predikat, []]));
+        activeItems.forEach(item => {
+          if (kelompok[item.predikat]) kelompok[item.predikat].push(item.text);
+        });
 
-        // Predikat Capaian Kompetensi harus selaras dengan Nilai Akhir pada kolom rapor.
-        // Nilai TP tetap dipakai untuk memilih capaian yang ditampilkan, bukan untuk
-        // memberi predikat yang bertentangan dengan Nilai Akhir mata pelajaran.
-        const rataNilaiTP = activeItems.reduce((sum, item) => sum + item.score, 0) / activeItems.length;
-        const nilaiAcuan = nilaiAkhir !== null && nilaiAkhir !== undefined && Number.isFinite(Number(nilaiAkhir))
-          ? Number(nilaiAkhir)
-          : rataNilaiTP;
-        const predikat = this.getPredikat(nilaiAcuan, kktp);
-        const frasaPredikat = {
-          A: stg.phraseA,
-          B: stg.phraseB,
-          C: stg.phraseC,
-          D: stg.phraseD
-        }[predikat] || stg.phraseD;
+        // Daftar capaian dikelompokkan menurut predikat. Setiap capaian Sumatif
+        // tetap dipertahankan, sementara frasa predikat cukup ditulis sekali per kelompok.
+        const gabungkanDaftar = items => {
+          if (items.length <= 1) return items[0] || '';
+          if (items.length === 2) return `${items[0]} dan ${items[1]}`;
+          return `${items.slice(0, -1).join(', ')}, dan ${items[items.length - 1]}`;
+        };
 
-        const sorted = [...activeItems].sort((a, b) => b.score - a.score);
-        const highest = sorted[0];
-        const lowest = sorted[sorted.length - 1];
+        const bagianPositif = urutan
+          .filter(predikat => predikat !== 'D' && kelompok[predikat].length)
+          .map(predikat => `${frasa[predikat]} ${gabungkanDaftar(kelompok[predikat])}`);
+        const bagianPerluBimbingan = kelompok.D;
 
-        if (activeItems.length === 1 || highest.index === lowest.index) {
-          return `${nickname} ${frasaPredikat} ${highest.text}.`;
+        // Jika semua Sumatif berpredikat D, tampilkan satu frasa bimbingan dalam satu kalimat.
+        if (!bagianPositif.length) {
+          return `${nickname} ${frasa.D} ${gabungkanDaftar(bagianPerluBimbingan)}.`;
         }
 
-        // Dua capaian digabung dalam satu kalimat dan memakai satu predikat
-        // yang sama berdasarkan Nilai Akhir mata pelajaran.
-        const uraianPertama = highest.text.replace(/\bserta\b(?![\s\S]*\bserta\b)/i, 'dan');
-        return `${nickname} ${frasaPredikat} ${uraianPertama}, serta ${lowest.text}.`;
+        // Urutkan capaian positif dari A, B, lalu C. Pisahkan kelompok predikat
+        // dengan koma dan "serta" agar tidak menghasilkan pengulangan konjungsi "dan".
+        const uraianPositif = bagianPositif.length <= 1
+          ? (bagianPositif[0] || '')
+          : `${bagianPositif.slice(0, -1).join(', ')}, serta ${bagianPositif[bagianPositif.length - 1]}`;
+        if (bagianPerluBimbingan.length) {
+          return `${nickname} ${uraianPositif}, tetapi ${frasa.D} ${gabungkanDaftar(bagianPerluBimbingan)}.`;
+        }
+        return `${nickname} ${uraianPositif}.`;
+      },
+
+      generateAutoDescription(student, subjectId, tpValues, kktp) {
+        const cfg = AppState.data.tpConfig[subjectId] || {};
+        const activeCount = Math.max(0, Math.min(6, Number(cfg.activeCount) || 0));
+        const nickname = this.getNickname(student.nama);
+        const activeItems = [];
+
+        // Predikat setiap uraian ditentukan hanya dari nilai Sumatif pasangannya.
+        // Praktik, SAS, dan Nilai Akhir tidak dibaca oleh generator deskripsi ini.
+        for (let i = 0; i < activeCount; i++) {
+          const rawScore = Number(tpValues?.[i]);
+          const score = Number.isFinite(rawScore) ? Math.max(0, Math.min(100, rawScore)) : 0;
+          const text = String(cfg.tps?.[i] || `tujuan pembelajaran ${i + 1}`).trim();
+          if (text) activeItems.push({ text, predikat: this.getPredikat(score, kktp) });
+        }
+
+        if (!activeItems.length) return `${nickname} mengikuti pembelajaran dengan baik.`;
+        return this.composeSumatifDescription(nickname, activeItems);
+      },
+
+      ringkasDeskripsiUntukRaport(deskripsi, subjectId, student = null, tpValues = null, kktp = null, isManualDesc = false) {
+        let hasil = String(deskripsi || '');
+        const cfg = AppState.data.tpConfig[subjectId] || {};
+        const aktif = Math.max(0, Math.min(6, Number(cfg.activeCount) || 0));
+        const ringkasanTP = {
+          PABP: {
+            'memahami pesan pokok kitab suci dan meneladani sikap terpuji dalam pergaulan sehari-hari': 'memahami pesan kitab suci dan sikap terpuji',
+            'membiasakan perilaku jujur, amanah, serta menghormati orang tua dan guru': 'membiasakan jujur, amanah, dan menghormati orang tua serta guru',
+            'mempraktikkan tata cara ibadah wajib dan sunnah dengan tertib serta penuh kekhusyukan': 'melaksanakan ibadah wajib dan sunnah',
+            'meneladani kisah perjuangan tokoh panutan dalam menjaga kerukunan antarumat': 'meneladani tokoh panutan dan menjaga kerukunan antarumat'
+          },
+          PANCASILA: {
+            'memahami sejarah lahirnya pancasila serta menerapkan nilai-nilai luhurnya dalam sikap sehari-hari': 'memahami sejarah dan nilai Pancasila',
+            'mengenal aturan, hak, dan kewajiban di lingkungan keluarga maupun sekolah, serta membiasakan musyawarah untuk mufakat': 'mengenal aturan, hak, kewajiban, dan musyawarah'
+          },
+          BINDO: {
+            'menggunakan kata sifat, sinonim-antonim, imbuhan pe-, dan kalimat majemuk setara saat menulis teks deskripsi': 'menggunakan kosakata dan kalimat dalam teks deskripsi',
+            'menemukan unsur intrinsik cerita, mengenali majas, serta membedakan bacaan fiksi dan nonfiksi': 'memahami unsur cerita, majas, dan jenis bacaan',
+            'menerapkan imbuhan me- beserta akhiran -lah/-kan, menulis surat pribadi, dan menyusun teks prosedur sederhana': 'menggunakan imbuhan, menulis surat, dan menyusun teks prosedur',
+            'menentukan ide pokok paragraf, memahami makna ungkapan, serta melakukan wawancara sederhana dengan percaya diri': 'menentukan ide pokok, memahami ungkapan, dan wawancara'
+          },
+          MTK: {
+            'memahami sistem nilai tempat pada bilangan desimal dan bilangan bulat (kelipatan 10 dan 100 maupun persepuluhan dan perseratusan)': 'memahami nilai tempat bilangan bulat dan desimal',
+            'menghitung nilai rata-rata serta membandingkan pengukuran per satuan kuantitas seperti kepadatan dan kecepatan': 'menghitung rata-rata dan membandingkan satuan',
+            'menyelesaikan operasi perkalian bilangan bulat dengan bilangan desimal maupun antardesimal secara teliti': 'mengalikan bilangan bulat dan desimal',
+            'menggambar bangun datar yang kongruen serta menghitung jumlah besar sudut pada segitiga dan segi empat': 'menggambar bangun kongruen dan menghitung besar sudut'
+          },
+          IPAS: {
+            'menjelaskan sifat-sifat cahaya dan bunyi melalui percobaan sederhana serta cara kerja mata dan telinga': 'menjelaskan cahaya, bunyi, serta fungsi mata dan telinga',
+            'menganalisis hubungan antarmakhluk hidup dalam jaring-jaring makanan dan perpindahan energi di ekosistem': 'menganalisis jaring makanan dan energi ekosistem',
+            'memanfaatkan gaya magnet, mengenal cara menghasilkan energi listrik, serta menggunakan teknologi sederhana': 'memahami magnet, energi listrik, dan teknologi sederhana',
+            'mengenal struktur lapisan bumi (litosfer, hidrosfer, atmosfer) dan penyebab perubahan kenampakan alam': 'mengenal lapisan bumi dan perubahan kenampakan alam'
+          },
+          PJOK: {
+            'mempraktikkan kombinasi gerak dasar lokomotor, nonlokomotor, dan manipulatif dalam permainan invasi': 'melakukan gerak dasar permainan invasi',
+            'melakukan kombinasi gerak dasar passing, servis, dan pukulan dengan baik dalam permainan net': 'melakukan passing, servis, dan pukulan permainan net',
+            'mempraktikkan teknik melempar, menangkap, dan memukul bola dalam permainan lapangan': 'melempar, menangkap, dan memukul bola',
+            'mempraktikkan rangkaian gerak dasar kuda-kuda, pola langkah, pukulan, dan tangkisan secara tangkas': 'melakukan kuda-kuda, langkah, pukulan, dan tangkisan'
+          },
+          SENI: {
+            'menemukan unsur seni rupa dan prinsip ritme pada benda di sekitar lalu menggambarnya kembali dengan rapi': 'mengenal unsur seni rupa dan ritme',
+            'menciptakan karya gambar menggunakan prinsip ritme secara kreatif dan mandiri': 'membuat gambar dengan prinsip ritme',
+            'mempraktikkan berbagai jenis ikatan dan simpul dasar sebagai keterampilan awal kriya': 'melakukan ikatan dan simpul dasar',
+            'merancang serta membuat karya seni makrame sederhana dari tali kur dengan perpaduan simpul yang rapi': 'merancang dan membuat makrame dari tali kur',
+            'mengenal motif anyaman nusantara dan mempraktikkan teknik menganyam dasar dengan teliti': 'mengenal motif anyaman Nusantara dan teknik dasarnya',
+            'membuat produk suvenir sederhana menggunakan teknik anyaman dari bahan yang tersedia': 'membuat suvenir dengan teknik anyaman'
+          }
+        };
+        const mapel = ringkasanTP[subjectId] || {};
+
+        // Untuk deskripsi otomatis, susun ulang ringkasan semua Sumatif aktif.
+        // Setiap predikat berasal dari Sumatif masing-masing; Praktik, SAS, dan Nilai Akhir diabaikan.
+        if (!isManualDesc && student && Array.isArray(tpValues)) {
+          const activeItems = [];
+          for (let i = 0; i < aktif; i++) {
+            const sumber = String(cfg.tps?.[i] || '').trim();
+            if (!sumber) continue;
+            const raw = Number(tpValues[i]);
+            const nilai = Number.isFinite(raw) ? Math.max(0, Math.min(100, raw)) : 0;
+            let ringkas = mapel[sumber.toLocaleLowerCase('id-ID')];
+            if (!ringkas) {
+              ringkas = sumber
+                .replace(/\s*\([^)]*\)/g, '')
+                .replace(/\s+(?:secara|dengan)\s+(?:baik|teliti|rapi|mandiri|percaya diri|tertib|penuh kekhusyukan).*$/i, '')
+                .trim();
+            }
+            activeItems.push({ text: ringkas, predikat: this.getPredikat(nilai, kktp) });
+          }
+          return this.composeSumatifDescription(this.getNickname(student.nama), activeItems);
+        }
+
+        // Jika wali kelas pernah menyunting deskripsi manual, ringkas hanya frasa
+        // Sumatif yang masih cocok dengan rumusan TP asal; teks lain dipertahankan.
+        for (let i = 0; i < aktif; i++) {
+          const sumber = String(cfg.tps?.[i] || '').trim();
+          if (!sumber) continue;
+          const ringkas = mapel[sumber.toLocaleLowerCase('id-ID')];
+          if (ringkas && hasil.includes(sumber)) {
+            hasil = hasil.split(sumber).join(ringkas);
+          }
+        }
+        return hasil.replace(/\s+/g, ' ').trim();
       },
 
       calcSubjectResult(studentId, subjectId) {
@@ -4330,7 +4433,7 @@
               <td class="raport-font-nomor" style="text-align: center; width: 34px;">${idx + 1}</td>
               <td class="raport-font-mapel" style="width: 28%; font-weight: bold;">${this.escapeHtml(m.namaRaport)}</td>
               <td class="raport-font-nilai" style="text-align: center; width: 72px; font-weight: bold;">${res.nilaiAkhir}</td>
-              <td class="raport-font-capaian" style="text-align: justify;">${this.escapeHtml(res.deskripsi)}</td>
+              <td class="raport-font-capaian" style="text-align: justify;">${this.escapeHtml(RaportEngine.ringkasDeskripsiUntukRaport(res.deskripsi, m.id, st, res.tpVals, res.kktp, res.isManualDesc))}</td>
             </tr>
           `;
         }).join('');
